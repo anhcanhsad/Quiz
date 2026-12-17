@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Digital Skills Quiz – Đường Đua Kỹ Năng Số</title>
+  <title>Văn Hóa Việt Nam Quiz – Đường Đua Nghị Quyết 80</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -118,7 +118,8 @@
     /* Road Track Arena */
     .track-wrap {
       position: relative;
-      height: 220px;
+      min-height: 315px;
+      height: auto;
       background: var(--road-bg);
       border-top: 6px solid #475569;
       border-bottom: 6px solid #475569;
@@ -143,17 +144,81 @@
       80% { transform: translateX(6px); }
     }
 
+    .track-question-banner {
+      grid-column: 1 / -1;
+      position: relative;
+      z-index: 4;
+      background: rgba(15, 23, 42, 0.94);
+      border-bottom: 2px solid rgba(251, 191, 36, 0.5);
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .track-question-topic {
+      flex-shrink: 0;
+      background: var(--accent);
+      color: #082f49;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .track-question-text {
+      flex: 1;
+      line-height: 1.35;
+    }
+
     .lane {
       position: relative;
       height: 100%;
+      min-height: 265px;
       border-right: 3px dashed rgba(248, 250, 252, 0.35);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: 12px;
+      padding: 10px 6px 88px;
+      gap: 6px;
       overflow: hidden;
-      transition: background-color 0.2s;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .lane-option-text {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      font-size: 0.74rem;
+      line-height: 1.32;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 6px 7px;
+      text-align: center;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .lane.correct-lane .lane-option-text {
+      background: rgba(20, 83, 45, 0.92);
+      border-color: var(--green);
+      color: #dcfce7;
+    }
+
+    .lane.wrong-lane .lane-option-text {
+      background: rgba(127, 29, 29, 0.92);
+      border-color: var(--red);
+      color: #fee2e2;
     }
 
     .lane:last-of-type {
@@ -217,8 +282,9 @@
     .hazard-gate {
       position: relative;
       z-index: 3;
-      margin-top: 26px;
-      font-size: 2rem;
+      margin-top: 2px;
+      font-size: 1.5rem;
+      line-height: 1;
       opacity: 0;
       transform: translateY(-20px) scale(0.8);
       transition: opacity 0.25s ease, transform 0.35s ease;
@@ -687,8 +753,8 @@
 <body>
   <div class="container">
     <header>
-      <h1>Digital Skills Quiz – Đường Đua Kỹ Năng Số</h1>
-      <p>Chọn đúng làn đường (A, B, C, D) để xe vượt qua an toàn. Chọn sai sẽ hỏng xe — quá 3 lần xe hư hoàn toàn!</p>
+      <h1>Văn Hóa Việt Nam Quiz – Đường Đua Nghị Quyết 80</h1>
+      <p>Chọn đúng làn đường (A, B, C, D) về phát triển văn hóa Việt Nam để xe vượt qua an toàn. Chọn sai sẽ hỏng xe — quá 3 lần xe hư hoàn toàn!</p>
     </header>
 
     <div id="storage-warning" class="notice-bar" role="alert">
@@ -706,20 +772,28 @@
     </div>
 
     <section id="track-wrap" class="track-wrap" aria-label="Đường đua 4 làn">
+      <div class="track-question-banner" aria-live="polite">
+        <span id="track-topic" class="track-question-topic">Chủ đề</span>
+        <span id="track-question" class="track-question-text">Đang tải câu hỏi...</span>
+      </div>
       <div class="lane" data-lane="0">
         <span class="lane-label">Làn A</span>
+        <div class="lane-option-text" id="lane-text-0"></div>
         <div class="hazard-gate" aria-hidden="true"></div>
       </div>
       <div class="lane" data-lane="1">
         <span class="lane-label">Làn B</span>
+        <div class="lane-option-text" id="lane-text-1"></div>
         <div class="hazard-gate" aria-hidden="true"></div>
       </div>
       <div class="lane" data-lane="2">
         <span class="lane-label">Làn C</span>
+        <div class="lane-option-text" id="lane-text-2"></div>
         <div class="hazard-gate" aria-hidden="true"></div>
       </div>
       <div class="lane" data-lane="3">
         <span class="lane-label">Làn D</span>
+        <div class="lane-option-text" id="lane-text-3"></div>
         <div class="hazard-gate" aria-hidden="true"></div>
       </div>
 
@@ -784,250 +858,250 @@
       "use strict";
 
       const MAX_LIVES = 3;
-      const STORAGE_KEY = "digital_skills_racing_best_v1";
+      const STORAGE_KEY = "vn_culture_nq80_racing_best_v1";
       const OPTION_LABELS = ["A", "B", "C", "D"];
       const LANE_POSITIONS = ["12.5%", "37.5%", "62.5%", "87.5%"];
 
       const QUESTIONS = [
         {
-          topic: "An toàn dữ liệu",
-          question: "Biện pháp nào sau đây giúp bảo vệ tài khoản trực tuyến hiệu quả nhất?",
+          topic: "Quan điểm chỉ đạo",
+          question: "Theo định hướng phát triển văn hóa Việt Nam, văn hóa được xác định là yếu tố như thế nào đối với sự phát triển bền vững của đất nước?",
           options: [
-            "Dùng cùng một mật khẩu dễ nhớ cho tất cả dịch vụ để tránh quên",
-            "Dùng mật khẩu mạnh, duy nhất và bật xác thực hai yếu tố (2FA)",
-            "Gửi mật khẩu qua tin nhắn cho người quen để nhờ giữ hộ",
-            "Lưu mật khẩu dạng văn bản thường trên màn hình chính máy tính"
+            "Là lĩnh vực phụ trợ, chỉ phát triển sau khi hoàn thành mục tiêu tăng trưởng kinh tế",
+            "Là nền tảng tinh thần của xã hội, vừa là mục tiêu, vừa là động lực nội sinh quan trọng của phát triển bền vững",
+            "Chỉ là hoạt động giải trí và lễ hội truyền thống ở cơ sở",
+            "Là lĩnh vực tách rời khỏi hội nhập quốc tế và chuyển đổi số"
           ],
           correctIndex: 1,
-          explanation: "Mật khẩu mạnh, duy nhất kết hợp xác thực hai yếu tố (2FA) giúp giảm thiểu tối đa rủi ro bị chiếm đoạt tài khoản ngay cả khi lộ mật khẩu."
+          explanation: "Văn hóa vừa là mục tiêu, vừa là động lực nội sinh, gắn kết chặt chẽ với phát triển kinh tế - xã hội, quốc phòng, an ninh và hội nhập quốc tế."
         },
         {
-          topic: "CNTT cơ bản",
-          question: "Địa chỉ trang web bắt đầu bằng giao thức HTTPS cho biết điều gì?",
+          topic: "Con người Việt Nam",
+          question: "Xây dựng con người Việt Nam phát triển toàn diện cần hướng tới những phẩm chất cốt lõi nào?",
           options: [
-            "Trang web chắc chắn hoàn toàn đáng tin cậy và không bao giờ lừa đảo",
-            "Trang web miễn phí và không hiển thị quảng cáo",
-            "Kết nối giữa trình duyệt và máy chủ được mã hóa để bảo vệ dữ liệu truyền tải",
-            "Trang web được cơ quan nhà nước trực tiếp vận hành"
+            "Chỉ chú trọng kỹ năng nghề nghiệp ngắn hạn để đáp ứng tuyển dụng tức thời",
+            "Yêu nước, nhân ái, nghĩa tình, trung thực, đoàn kết, sáng tạo, có bản lĩnh và trách nhiệm xã hội",
+            "Tách rời truyền thống đạo đức dân tộc để chạy theo mọi xu hướng bên ngoài",
+            "Chỉ tập trung vào thành tích cá nhân mà hạn chế trách nhiệm cộng đồng"
+          ],
+          correctIndex: 1,
+          explanation: "Phát triển con người toàn diện gắn liền với bồi đắp đạo đức, nhân cách, lối sống đẹp, tri thức, sức khỏe, thẩm mỹ và tinh thần phụng sự cộng đồng."
+        },
+        {
+          topic: "Di sản văn hóa",
+          question: "Nguyên tắc đúng đắn trong bảo tồn và phát huy giá trị di sản văn hóa Việt Nam là gì?",
+          options: [
+            "Đóng băng di sản, hạn chế tiếp cận cộng đồng để tránh hao mòn",
+            "Thương mại hóa tối đa bất chấp sai lệch giá trị gốc và cảnh quan di tích",
+            "Gắn bảo tồn với phát huy giá trị bền vững, hài hòa giữa gìn giữ bản sắc và phục vụ đời sống, giáo dục, du lịch",
+            "Chỉ tập trung di sản vật thể quy mô lớn, bỏ qua di sản văn hóa phi vật thể"
           ],
           correctIndex: 2,
-          explanation: "HTTPS mã hóa dữ liệu truyền giữa trình duyệt và máy chủ giúp tránh bị nghe lén. Tuy nhiên, người dùng vẫn phải kiểm tra tên miền để phòng tránh trang giả mạo."
+          explanation: "Bảo tồn di sản cần khoa học, đúng pháp luật, phát huy vai trò chủ thể của cộng đồng và gắn kết hợp lý với phát triển kinh tế - xã hội bền vững."
         },
         {
-          topic: "AI có trách nhiệm",
-          question: "Khi sử dụng công cụ AI tạo sinh để hỗ trợ soạn thảo tài liệu, bạn KHÔNG nên nhập thông tin nào?",
+          topic: "Môi trường văn hóa",
+          question: "Xây dựng môi trường văn hóa lành mạnh cần chú trọng những không gian nào?",
           options: [
-            "Yêu cầu sửa lỗi chính tả cho một đoạn văn công khai",
-            "Số căn cước, mật khẩu, hồ sơ nội bộ hoặc dữ liệu cá nhân nhạy cảm",
-            "Câu hỏi giải thích một khái niệm khoa học phổ thông",
-            "Gợi ý bố cục bài thuyết trình về kỹ năng học tập"
+            "Chỉ chú trọng khu trung tâm đô thị lớn",
+            "Gia đình, nhà trường, cộng đồng dân cư, cơ quan, doanh nghiệp và cả không gian số",
+            "Chỉ tập trung tổ chức các sự kiện biểu diễn ngắn ngày",
+            "Giao khoán hoàn toàn cho thị trường tự điều tiết"
           ],
           correctIndex: 1,
-          explanation: "Dữ liệu nhạy cảm, thông tin cá nhân hoặc tài liệu nội bộ không nên đưa vào công cụ AI công cộng để tránh nguy cơ lộ lọt dữ liệu."
+          explanation: "Môi trường văn hóa lành mạnh phải được bồi đắp đồng bộ từ gia đình, nhà trường, xã hội đến môi trường mạng để hình thành chuẩn mực ứng xử nhân văn."
         },
         {
-          topic: "AI có trách nhiệm",
-          question: "Hiện tượng AI tạo ra thông tin nghe rất thuyết phục nhưng không có thật được gọi là gì?",
+          topic: "Văn hóa số & Truyền thông",
+          question: "Trong kỷ nguyên chuyển đổi số, yêu cầu quan trọng đối với phát triển văn hóa và truyền thông là gì?",
           options: [
-            "Ảo giác AI (Hallucination)",
-            "Sao lưu đám mây (Cloud Backup)",
-            "Mã hóa đầu cuối (End-to-End Encryption)",
-            "Phân mảnh ổ đĩa (Fragmentation)"
+            "Chủ động xây dựng môi trường văn hóa số lành mạnh, nâng cao năng lực số và 'sức đề kháng' trước thông tin độc hại",
+            "Hạn chế ứng dụng công nghệ mới trong lĩnh vực văn hóa, nghệ thuật",
+            "Ưu tiên nội dung giật gân, câu view để tăng tương tác bằng mọi giá",
+            "Tách rời quản lý nhà nước khỏi các nền tảng văn hóa trực tuyến"
           ],
           correctIndex: 0,
-          explanation: "Ảo giác AI (Hallucination) là tình trạng mô hình sinh ra nội dung sai lệch hoặc tự bịa nguồn trích dẫn. Vì vậy luôn cần kiểm chứng lại thông tin từ nguồn uy tín."
+          explanation: "Chuyển đổi số mở ra không gian sáng tạo mới nhưng cũng đặt ra yêu cầu giữ gìn chuẩn mực văn hóa, bản quyền, an toàn thông tin và bản sắc dân tộc."
         },
         {
-          topic: "Kiểm chứng nguồn",
-          question: "Khi gặp một tin tức giật gân trên mạng xã hội, bước đầu tiên bạn nên làm là gì?",
+          topic: "Công nghiệp văn hóa",
+          question: "Phát triển các ngành công nghiệp văn hóa Việt Nam cần gắn với định hướng nào?",
           options: [
-            "Chia sẻ ngay để mọi người cùng cảnh giác",
-            "Chỉ đọc tiêu đề và tin tưởng nếu có nhiều lượt thích",
-            "Kiểm tra nguồn phát hành, ngày đăng và đối chiếu với các nguồn báo chí chính thống",
-            "Tải ảnh chụp màn hình về rồi gửi vào các nhóm trò chuyện"
-          ],
-          correctIndex: 2,
-          explanation: "Số lượt tương tác không đồng nghĩa với độ chính xác. Hãy kiểm tra nguồn gốc, tác giả, thời điểm đăng và đối chiếu với nhiều nguồn đáng tin cậy."
-        },
-        {
-          topic: "Kiểm chứng nguồn",
-          question: "Phương pháp 'đọc ngang' (lateral reading) khi kiểm chứng thông tin trực tuyến có nghĩa là gì?",
-          options: [
-            "Chỉ đọc lướt từ trái sang phải trên duy nhất một trang web",
-            "Mở thêm thẻ trình duyệt để tìm hiểu xem các nguồn uy tín khác nói gì về trang web hoặc thông tin đó",
-            "Đọc phần bình luận bên dưới bài viết để quyết định đúng sai",
-            "Chuyển sang chế độ toàn màn hình để đọc kỹ hơn"
-          ],
-          correctIndex: 1,
-          explanation: "Đọc ngang giúp đánh giá khách quan độ tin cậy của nguồn tin bằng cách tra cứu thông tin về chính trang web đó từ các nguồn độc lập bên ngoài."
-        },
-        {
-          topic: "An toàn dữ liệu",
-          question: "Email yêu cầu bạn nhấp vào liên kết gấp để 'xác minh tài khoản trước khi bị khóa trong 24 giờ' thường là dấu hiệu của điều gì?",
-          options: [
-            "Thông báo nâng cấp tốc độ mạng định kỳ",
-            "Tấn công lừa đảo trực tuyến (Phishing)",
-            "Bản cập nhật bảo mật tự động của hệ điều hành",
-            "Tính năng sao lưu dữ liệu miễn phí"
-          ],
-          correctIndex: 1,
-          explanation: "Tạo áp lực thời gian và dụ người dùng bấm vào liên kết lạ là chiêu thức phổ biến của tấn công lừa đảo (Phishing). Hãy truy cập trực tiếp địa chỉ chính thức thay vì bấm link."
-        },
-        {
-          topic: "CNTT cơ bản",
-          question: "Nguyên tắc sao lưu dữ liệu '3-2-1' khuyến nghị điều gì?",
-          options: [
-            "Giữ 3 bản sao dữ liệu, lưu trên 2 loại phương tiện khác nhau và có 1 bản sao lưu ngoài địa điểm hiện tại",
-            "Xóa dữ liệu mỗi 3 tháng, đổi mật khẩu 2 lần và dùng 1 ổ cứng duy nhất",
-            "Nén 3 tệp thành 2 tệp rồi gửi qua 1 địa chỉ email cá nhân",
-            "Cài 3 phần mềm diệt virus, 2 tường lửa và 1 trình duyệt web"
+            "Phát huy lợi thế sáng tạo, bản sắc văn hóa dân tộc gắn với thị trường, bản quyền và đổi mới sáng tạo",
+            "Sao chép mô hình nước ngoài mà không khai thác chất liệu văn hóa Việt Nam",
+            "Coi công nghiệp văn hóa chỉ là hoạt động từ thiện phi lợi nhuận",
+            "Tách rời nghệ sĩ, doanh nghiệp sáng tạo khỏi quá trình đổi mới"
           ],
           correctIndex: 0,
-          explanation: "Quy tắc 3-2-1 giúp dữ liệu an toàn trước cả lỗi thiết bị, mã độc tống tiền (ransomware) lẫn sự cố vật lý như hỏng hóc, mất mát."
+          explanation: "Công nghiệp văn hóa là động lực kinh tế sáng tạo quan trọng khi kết hợp được tài năng con người, bản sắc văn hóa, công nghệ và bảo hộ sở hữu trí tuệ."
         },
         {
-          topic: "An toàn dữ liệu",
-          question: "Khi sử dụng Wi-Fi công cộng miễn phí (như ở quán cà phê, sân bay), hành động nào là an toàn nhất?",
+          topic: "Văn học & Nghệ thuật",
+          question: "Định hướng phát triển văn học, nghệ thuật Việt Nam trong giai đoạn mới chú trọng điều gì?",
           options: [
-            "Tắt tường lửa để tốc độ mạng nhanh hơn",
-            "Thực hiện giao dịch ngân hàng và nhập mật khẩu quan trọng bình thường",
-            "Tránh truy cập tài khoản nhạy cảm, hoặc sử dụng mạng di động riêng/VPN uy tín",
-            "Chấp nhận mọi chứng chỉ bảo mật lạ xuất hiện trên trình duyệt"
+            "Khuyến khích tự do sáng tạo gắn với trách nhiệm xã hội, bám sát thực tiễn xây dựng và bảo vệ Tổ quốc",
+            "Áp đặt khuôn mẫu cứng nhắc làm triệt tiêu tìm tòi, đổi mới nghệ thuật",
+            "Chỉ hướng tới đối tượng hẹp, xa rời đời sống nhân dân",
+            "Xem nhẹ vai trò phê bình văn học, nghệ thuật chuyên nghiệp"
+          ],
+          correctIndex: 0,
+          explanation: "Văn học, nghệ thuật phát triển lành mạnh khi tạo điều kiện cho tài năng sáng tạo, đồng thời nuôi dưỡng giá trị chân - thiện - mỹ và gắn bó với nhân dân."
+        },
+        {
+          topic: "Văn hóa gia đình",
+          question: "Gia đình giữ vai trò như thế nào trong chiến lược phát triển văn hóa Việt Nam?",
+          options: [
+            "Chỉ là đơn vị kinh tế tiêu dùng độc lập",
+            "Là tế bào của xã hội, nơi nuôi dưỡng nhân cách, gìn giữ và trao truyền giá trị văn hóa qua các thế hệ",
+            "Chỉ có trách nhiệm chăm lo vật chất, không liên quan giáo dục đạo đức",
+            "Chỉ giữ vai trò ở khu vực nông thôn"
+          ],
+          correctIndex: 1,
+          explanation: "Gia đình no ấm, tiến bộ, hạnh phúc, văn minh là nền tảng quan trọng để hình thành nhân cách tốt đẹp và sự ổn định của xã hội."
+        },
+        {
+          topic: "Giáo dục & Nhân cách",
+          question: "Sự gắn kết giữa giáo dục - đào tạo và phát triển văn hóa thể hiện rõ nhất ở điểm nào?",
+          options: [
+            "Giáo dục không chỉ truyền thụ kiến thức, kỹ năng mà còn bồi dưỡng lý tưởng, đạo đức, thẩm mỹ và ý thức công dân",
+            "Chỉ tập trung luyện thi điểm số, xem nhẹ giáo dục thẩm mỹ và kỹ năng sống",
+            "Tách rời lịch sử, văn hóa địa phương khỏi hoạt động trải nghiệm học đường",
+            "Chỉ giao việc giáo dục văn hóa cho các câu lạc bộ ngoại khóa"
+          ],
+          correctIndex: 0,
+          explanation: "Giáo dục và văn hóa tác động qua lại mật thiết: văn hóa nuôi dưỡng tâm hồn, còn giáo dục nâng cao dân trí, hun đúc nhân cách và nguồn nhân lực chất lượng cao."
+        },
+        {
+          topic: "Văn hóa đọc & Tri thức",
+          question: "Phát triển văn hóa đọc trong cộng đồng nhằm mục tiêu thiết thực nào?",
+          options: [
+            "Chỉ phục vụ một nhóm người làm nghiên cứu hàn lâm",
+            "Lan tỏa thói quen tự học, mở rộng tri thức, bồi dưỡng tư duy phản biện và đời sống tinh thần phong phú",
+            "Thay thế hoàn toàn các hình thức giao tiếp và trải nghiệm thực tế",
+            "Chỉ tổ chức trưng bày sách vào dịp lễ hội ngắn ngày"
+          ],
+          correctIndex: 1,
+          explanation: "Văn hóa đọc góp phần xây dựng xã hội học tập, nâng cao chất lượng nguồn nhân lực và làm sâu sắc đời sống văn hóa từ cơ sở."
+        },
+        {
+          topic: "Văn hóa cơ sở",
+          question: "Để thiết chế văn hóa ở cơ sở hoạt động thực chất, hiệu quả, cần tránh tình trạng nào?",
+          options: [
+            "Đa dạng hóa hoạt động phù hợp nhu cầu người dân và từng vùng miền",
+            "Xây dựng xong nhưng thiếu nội dung, hoạt động hình thức, kém thu hút cộng đồng",
+            "Khuyến khích người dân và câu lạc bộ địa phương tham gia sinh hoạt thường xuyên",
+            "Kết nối thiết chế văn hóa với giáo dục truyền thống và thể thao quần chúng"
+          ],
+          correctIndex: 1,
+          explanation: "Hiệu quả của thiết chế văn hóa đo bằng mức độ phục vụ và gắn kết với đời sống nhân dân, tránh đầu tư dàn trải hoặc chạy theo hình thức."
+        },
+        {
+          topic: "Văn hóa vùng miền & Dân tộc",
+          question: "Quan điểm đối với văn hóa các dân tộc thiểu số và vùng miền trong cộng đồng các dân tộc Việt Nam là gì?",
+          options: [
+            "Đồng nhất mọi nét văn hóa địa phương thành một khuôn mẫu chung",
+            "Tôn trọng, bảo tồn và phát huy bản sắc văn hóa các dân tộc, thu hẹp khoảng cách hưởng thụ văn hóa giữa các vùng",
+            "Chỉ ưu tiên văn hóa đô thị, xem nhẹ văn hóa vùng sâu, vùng xa, biên giới, hải đảo",
+            "Coi bản sắc địa phương là rào cản của phát triển"
+          ],
+          correctIndex: 1,
+          explanation: "Nền văn hóa Việt Nam thống nhất trong đa dạng; tôn trọng và phát huy bản sắc các dân tộc góp phần củng cố khối đại đoàn kết toàn dân tộc."
+        },
+        {
+          topic: "Đội ngũ làm văn hóa",
+          question: "Yếu tố then chốt để nâng cao chất lượng hoạt động văn hóa, nghệ thuật và quản lý văn hóa là gì?",
+          options: [
+            "Xây dựng, đào tạo và trọng dụng đội ngũ cán bộ, văn nghệ sĩ, chuyên gia có tâm, có tầm, am hiểu chuyên môn",
+            "Chỉ tập trung mua sắm trang thiết bị mà không bồi dưỡng nhân lực",
+            "Thu hẹp cơ hội đào tạo, bồi dưỡng chuyên sâu cho nguồn nhân lực trẻ",
+            "Phó mặc hoàn toàn cho yếu tố tự phát"
+          ],
+          correctIndex: 0,
+          explanation: "Con người là chủ thể quyết định; đội ngũ làm văn hóa có năng lực, bản lĩnh và đạo đức nghề nghiệp sẽ tạo ra các sản phẩm, mô hình chất lượng cao."
+        },
+        {
+          topic: "Nguồn lực & Đầu tư",
+          question: "Trong huy động nguồn lực cho phát triển văn hóa, phương châm phù hợp nhất là gì?",
+          options: [
+            "Ngân sách nhà nước giữ vai trò quan trọng, dẫn dắt, đồng thời đẩy mạnh xã hội hóa và huy động hợp pháp các nguồn lực xã hội",
+            "Dựa hoàn toàn vào ngân sách nhà nước, không khuyến khích nguồn lực xã hội",
+            "Giao toàn bộ nguồn lực cho tư nhân chi phối không cần định hướng",
+            "Cắt giảm đầu tư vào văn hóa khi chưa đạt mức thu nhập cao"
+          ],
+          correctIndex: 0,
+          explanation: "Kết hợp đầu tư của Nhà nước với huy động nguồn lực xã hội minh bạch, đúng pháp luật giúp mở rộng quy mô và nâng cao hiệu quả phát triển văn hóa."
+        },
+        {
+          topic: "Hội nhập văn hóa",
+          question: "Khi mở rộng giao lưu và hội nhập quốc tế về văn hóa, Việt Nam cần giữ vững nguyên tắc nào?",
+          options: [
+            "Hòa tan để dễ tiếp nhận mọi yếu tố ngoại lai",
+            "Khép kín, từ chối tiếp thu tinh hoa văn hóa nhân loại",
+            "Chủ động hội nhập quốc tế, tiếp thu có chọn lọc tinh hoa văn hóa nhân loại trên nền tảng giữ gìn bản sắc văn hóa dân tộc",
+            "Chỉ quảng bá hình ảnh bề ngoài mà không chú trọng chiều sâu giá trị"
           ],
           correctIndex: 2,
-          explanation: "Wi-Fi công cộng không được bảo vệ tốt có thể tiềm ẩn nguy cơ bị đánh chặn dữ liệu. Hãy ưu tiên mạng di động cá nhân khi thao tác với thông tin nhạy cảm."
+          explanation: "Hội nhập văn hóa cần 'hòa nhập nhưng không hòa tan', tiếp thu tinh hoa nhân loại để làm giàu thêm bản sắc và nâng tầm vị thế văn hóa Việt Nam."
         },
         {
-          topic: "AI có trách nhiệm",
-          question: "Khi dùng AI để hỗ trợ học tập hoặc công việc, thái độ nào thể hiện trách nhiệm?",
+          topic: "Thể thao & Sức khỏe cộng đồng",
+          question: "Gắn phát triển văn hóa với thể dục, thể thao mang lại ý nghĩa gì?",
           options: [
-            "Sao chép nguyên văn kết quả AI mà không cần đọc lại",
-            "Coi AI là công cụ hỗ trợ, tự kiểm chứng độ chính xác và minh bạch khi cần trích dẫn",
-            "Dùng AI để tạo thông tin giả mạo về người khác nhằm giải trí",
-            "Hoàn toàn tin rằng AI không bao giờ mang định kiến hay sai sót"
+            "Nâng cao thể lực, tầm vóc, ý chí, tinh thần đồng đội và lối sống lành mạnh cho người Việt Nam",
+            "Chỉ phục vụ thi đấu thành tích cao trong thời gian ngắn",
+            "Tách rời khỏi phong trào rèn luyện sức khỏe tại trường học và khu dân cư",
+            "Chỉ hướng tới một nhóm vận động viên chuyên nghiệp"
           ],
-          correctIndex: 1,
-          explanation: "Sử dụng AI có trách nhiệm đòi hỏi con người giữ vai trò kiểm duyệt cuối cùng, kiểm chứng sự thật và tuân thủ đạo đức học thuật, công việc."
+          correctIndex: 0,
+          explanation: "Phát triển đồng bộ thể thao quần chúng và thể thao thành tích cao góp phần nâng cao sức khỏe toàn dân và xây dựng con người năng động, bền bỉ."
         },
         {
-          topic: "An toàn dữ liệu",
-          question: "Mã độc tống tiền (Ransomware) thường gây ra hậu quả gì cho thiết bị và dữ liệu?",
+          topic: "Văn hóa doanh nghiệp",
+          question: "Xây dựng văn hóa doanh nghiệp và đạo đức kinh doanh có vai trò như thế nào đối với phát triển?",
           options: [
-            "Tự động tối ưu hóa dung lượng ổ cứng giúp máy chạy nhanh hơn",
-            "Mã hóa dữ liệu trên thiết bị và đòi tiền chuộc để lấy khóa giải mã",
-            "Chuyển toàn bộ hình ảnh sang chế độ đen trắng",
-            "Chỉ làm thay đổi hình nền màn hình khóa"
+            "Tạo uy tín thương hiệu, tinh thần thượng tôn pháp luật, trách nhiệm xã hội và năng lực cạnh tranh bền vững",
+            "Chỉ là khẩu hiệu trang trí tại trụ sở công ty",
+            "Làm chậm tốc độ kinh doanh và đổi mới sáng tạo",
+            "Chỉ áp dụng cho các doanh nghiệp nhà nước"
           ],
-          correctIndex: 1,
-          explanation: "Ransomware mã hóa tệp tin khiến bạn không thể truy cập dữ liệu và tống tiền để đổi lấy khóa giải mã. Cách phòng tránh tốt nhất là sao lưu định kỳ và không mở tệp đính kèm đáng ngờ."
+          correctIndex: 0,
+          explanation: "Văn hóa doanh nghiệp lành mạnh, liêm chính và sáng tạo giúp doanh nghiệp phát triển bền vững, đóng góp tích cực cho cộng đồng và nền kinh tế."
         },
         {
-          topic: "CNTT cơ bản",
-          question: "Trình quản lý mật khẩu (Password Manager) mang lại lợi ích chính nào?",
+          topic: "Quản lý & Thể chế văn hóa",
+          question: "Đổi mới phương thức quản lý nhà nước về văn hóa cần hướng tới yêu cầu nào?",
           options: [
-            "Tự động chia sẻ mật khẩu cho bạn bè khi họ cần",
-            "Cho phép dùng chung một mật khẩu cho tất cả các trang web",
-            "Tạo và lưu trữ an toàn các mật khẩu mạnh, duy nhất cho từng tài khoản",
-            "Loại bỏ hoàn toàn sự cần thiết của xác thực hai yếu tố (2FA)"
+            "Chuyển mạnh từ quản lý hành chính thuần túy sang kiến tạo, phục vụ, phân cấp rõ ràng gắn với thanh tra, kiểm tra",
+            "Tăng thêm thủ tục rườm rà làm khó cho hoạt động sáng tạo",
+            "Buông lỏng quản lý, thiếu khung pháp lý cho các loại hình văn hóa mới",
+            "Tập trung mọi quyết định nhỏ lẻ về một đầu mối duy nhất"
+          ],
+          correctIndex: 0,
+          explanation: "Hoàn thiện thể chế, chính sách và phương thức quản lý hiện đại giúp khơi thông nguồn lực, bảo vệ quyền lợi người sáng tạo và giữ vững trật tự, kỷ cương."
+        },
+        {
+          topic: "Đấu tranh với lệch chuẩn văn hóa",
+          question: "Để đẩy lùi các biểu hiện lệch chuẩn, lai căng, bạo lực hoặc phi văn hóa trên đời sống và mạng xã hội, giải pháp bền vững là gì?",
+          options: [
+            "Kết hợp giữa hoàn thiện pháp luật, quản lý hiệu quả với giáo dục, nêu gương và xây dựng chuẩn mực giá trị tích cực",
+            "Chỉ dựa vào các chiến dịch ngắn hạn rồi ngừng lại",
+            "Xem nhẹ tác động của hành vi thiếu chuẩn mực trên môi trường mạng",
+            "Chỉ xử lý cá nhân mà không quan tâm môi trường tạo ra hành vi đó"
+          ],
+          correctIndex: 0,
+          explanation: "Xây đi đôi với chống, lấy cái đẹp dẹp cái xấu, kết hợp kỷ cương pháp luật với tự giác văn hóa sẽ tạo chuyển biến sâu sắc và lâu dài."
+        },
+        {
+          topic: "Trách nhiệm thực hiện",
+          question: "Trách nhiệm phát triển văn hóa Việt Nam thuộc về chủ thể nào?",
+          options: [
+            "Chỉ thuộc về ngành văn hóa, thể thao và du lịch",
+            "Chỉ thuộc về các văn nghệ sĩ và nhà nghiên cứu",
+            "Là sự nghiệp chung của toàn Đảng, toàn dân, toàn quân, dưới sự lãnh đạo của Đảng và quản lý của Nhà nước",
+            "Chỉ thuộc về chính quyền địa phương cấp xã"
           ],
           correctIndex: 2,
-          explanation: "Trình quản lý mật khẩu giúp bạn chỉ cần nhớ một mật khẩu chính (master password) thật mạnh, trong khi công cụ sẽ tạo và điền tự động mật khẩu riêng biệt cho từng dịch vụ."
-        },
-        {
-          topic: "AI có trách nhiệm",
-          question: "Thiên kiến thuật toán (Algorithmic Bias) trong AI xảy ra do đâu?",
-          options: [
-            "Do máy tính chạy quá chậm hoặc thiếu bộ nhớ RAM",
-            "Do dữ liệu huấn luyện thiếu đa dạng hoặc mang sẵn định kiến của con người",
-            "Do người dùng không kết nối mạng Wi-Fi tốc độ cao",
-            "Do màn hình hiển thị sai độ phân giải màu sắc"
-          ],
-          correctIndex: 1,
-          explanation: "AI học từ dữ liệu lịch sử; nếu dữ liệu huấn luyện chứa định kiến hoặc mất cân bằng, kết quả AI đưa ra cũng có thể thiếu công bằng hoặc thiên lệch."
-        },
-        {
-          topic: "AI có trách nhiệm",
-          question: "Công nghệ Deepfake thường bị lợi dụng vào mục đích xấu nào trên không gian mạng?",
-          options: [
-            "Nén dung lượng video để gửi qua email nhanh hơn",
-            "Tăng độ sáng cho ảnh chụp trong điều kiện thiếu sáng",
-            "Giả mạo khuôn mặt, giọng nói để lừa đảo hoặc phát tán tin giả",
-            "Tự động dịch phụ đề video sang nhiều ngôn ngữ"
-          ],
-          correctIndex: 2,
-          explanation: "Deepfake dùng AI để tạo video hoặc âm thanh giả mạo rất giống thật. Khi nhận cuộc gọi hoặc video yêu cầu chuyển tiền gấp, bạn cần xác minh lại qua kênh liên lạc khác."
-        },
-        {
-          topic: "Kiểm chứng nguồn",
-          question: "Công cụ tìm kiếm hình ảnh ngược (Reverse Image Search) giúp ích gì khi kiểm chứng thông tin?",
-          options: [
-            "Xóa phông nền ảnh để làm ảnh đại diện",
-            "Tìm nguồn gốc xuất hiện ban đầu và bối cảnh thực sự của một bức ảnh",
-            "Tự động tăng độ phân giải cho ảnh bị mờ",
-            "Chuyển đổi định dạng ảnh từ PNG sang JPG"
-          ],
-          correctIndex: 1,
-          explanation: "Nhiều tin giả sử dụng ảnh cũ hoặc ảnh từ sự kiện khác để minh họa sai lệch. Tìm kiếm ảnh ngược giúp phát hiện thời điểm và ngữ cảnh gốc của bức ảnh."
-        },
-        {
-          topic: "Kiểm chứng nguồn",
-          question: "Khi đánh giá một tài liệu nghiên cứu hoặc bài báo khoa học trên mạng, yếu tố nào tăng độ tin cậy của nguồn?",
-          options: [
-            "Bài viết có nhiều biểu tượng cảm xúc và tiêu đề viết hoa toàn bộ",
-            "Được bình duyệt (peer-reviewed), nêu rõ tác giả, tổ chức và danh mục tài liệu tham khảo",
-            "Không ghi tên tác giả để đảm bảo tính bí mật tuyệt đối",
-            "Chỉ đăng tải dưới dạng ảnh chụp màn hình không có đường dẫn gốc"
-          ],
-          correctIndex: 1,
-          explanation: "Các công trình có bình duyệt khoa học, thông tin tác giả minh bạch và trích dẫn rõ ràng thường có độ tin cậy cao hơn nhiều so với bài đăng ẩn danh."
-        },
-        {
-          topic: "An toàn dữ liệu",
-          question: "Vì sao bạn nên thường xuyên cập nhật hệ điều hành và phần mềm trên thiết bị?",
-          options: [
-            "Để làm đầy bộ nhớ trong của thiết bị nhanh hơn",
-            "Để vá các lỗ hổng bảo mật mới được phát hiện và tăng tính ổn định",
-            "Để xóa toàn bộ dữ liệu cá nhân lưu trên máy",
-            "Để tắt các tính năng bảo vệ mặc định của trình duyệt"
-          ],
-          correctIndex: 1,
-          explanation: "Các bản cập nhật thường chứa bản vá quan trọng cho những lỗ hổng mà tin tặc có thể khai thác để xâm nhập hoặc cài mã độc vào thiết bị."
-        },
-        {
-          topic: "CNTT cơ bản",
-          question: "Trong môi trường số, thuật ngữ 'Cookie' của trình duyệt dùng để làm gì?",
-          options: [
-            "Một loại virus máy tính luôn gây hỏng ổ cứng",
-            "Tệp dữ liệu nhỏ do trang web lưu trên trình duyệt để ghi nhớ trạng thái đăng nhập và tùy chọn người dùng",
-            "Phần mềm giúp tăng tốc độ quạt tản nhiệt máy tính",
-            "Tính năng tự động sao lưu toàn bộ máy tính lên đám mây"
-          ],
-          correctIndex: 1,
-          explanation: "Cookie giúp trải nghiệm duyệt web thuận tiện hơn (như giữ phiên đăng nhập, giỏ hàng). Tuy nhiên, bạn nên quản lý cookie bên thứ ba để bảo vệ quyền riêng tư."
-        },
-        {
-          topic: "An toàn dữ liệu",
-          question: "Trước khi thanh lý, cho mượn hoặc bán lại điện thoại/máy tính cũ, bạn cần làm gì?",
-          options: [
-            "Chỉ cần gỡ các biểu tượng ứng dụng ngoài màn hình chính",
-            "Sao lưu dữ liệu cần thiết, đăng xuất toàn bộ tài khoản và khôi phục cài đặt gốc (Factory Reset)",
-            "Chuyển ảnh cá nhân vào thư mục 'Tài liệu' để ẩn đi",
-            "Tháo pin ra khỏi thiết bị là đủ xóa sạch dữ liệu"
-          ],
-          correctIndex: 1,
-          explanation: "Việc chỉ xóa thủ công hoặc gỡ ứng dụng không đảm bảo dữ liệu đã biến mất hoàn toàn. Sao lưu, đăng xuất và khôi phục cài đặt gốc giúp bảo vệ thông tin cá nhân của bạn."
-        },
-        {
-          topic: "CNTT cơ bản",
-          question: "Sử dụng chế độ ẩn danh (Incognito/Private mode) trên trình duyệt mang lại tác dụng nào?",
-          options: [
-            "Giúp bạn hoàn toàn vô hình trước nhà mạng và cơ quan quản lý",
-            "Ngăn trình duyệt lưu lịch sử duyệt web, cookie và dữ liệu biểu mẫu trên thiết bị sau khi đóng cửa sổ",
-            "Tự động chặn mọi mã độc và lừa đảo trực tuyến",
-            "Mã hóa toàn bộ lưu lượng mạng như một dịch vụ VPN"
-          ],
-          correctIndex: 1,
-          explanation: "Chế độ ẩn danh chỉ giữ kín hoạt động trên chính thiết bị đó (không lưu lịch sử/cookie cục bộ). Nhà cung cấp dịch vụ mạng và trang web bạn truy cập vẫn có thể thấy lưu lượng."
+          explanation: "Phát triển văn hóa là sự nghiệp của toàn xã hội, đòi hỏi sự vào cuộc đồng bộ của cả hệ thống chính trị, cộng đồng và mỗi công dân."
         }
       ];
 
@@ -1063,7 +1137,10 @@
       const clearDataBtn = document.getElementById("clear-data-btn");
 
       const trackWrap = document.getElementById("track-wrap");
+      const trackTopic = document.getElementById("track-topic");
+      const trackQuestion = document.getElementById("track-question");
       const lanes = trackWrap.querySelectorAll(".lane");
+      let selectedLaneIndex = null;
       const car = document.getElementById("car");
       const carExhaust = document.getElementById("car-exhaust");
       const fxPopup = document.getElementById("fx-popup");
@@ -1165,7 +1242,9 @@
         const total = QUESTIONS.length;
 
         resetTrackEffects();
-        car.style.left = LANE_POSITIONS[0];
+        car.style.left = LANE_POSITIONS[selectedLaneIndex !== null ? selectedLaneIndex : 0];
+        trackTopic.textContent = q.topic;
+        trackQuestion.textContent = q.question;
         trackStatus.textContent = "Xe đang lăn bánh... Chọn làn A/B/C/D!";
 
         renderLives();
@@ -1176,6 +1255,14 @@
 
         topicTag.textContent = q.topic;
         questionText.textContent = q.question;
+
+        lanes.forEach(function (lane, idx) {
+          const textEl = lane.querySelector(".lane-option-text");
+          if (textEl) {
+            textEl.textContent = q.options[idx] || "";
+            textEl.title = q.options[idx] || "";
+          }
+        });
 
         optionsList.replaceChildren();
         q.options.forEach(function (optionText, idx) {
@@ -1225,11 +1312,12 @@
           }
         });
 
+        selectedLaneIndex = selectedIndex;
         resetTrackEffects();
         void trackWrap.offsetWidth;
 
-        // Move car to chosen lane
-        car.style.left = LANE_POSITIONS[selectedIndex];
+        // Move car to chosen lane and stay on that lane
+        car.style.left = LANE_POSITIONS[selectedLaneIndex];
 
         // Reveal gate icons on lanes
         lanes.forEach(function (lane, idx) {
@@ -1277,7 +1365,7 @@
         }
 
         nextBtn.disabled = false;
-        nextBtn.focus();
+        nextBtn.focus({ preventScroll: true });
       }
 
       function handleNext() {
@@ -1327,6 +1415,7 @@
         score = 0;
         lives = MAX_LIVES;
         answeredCurrent = false;
+        selectedLaneIndex = null;
         gameOver = false;
         resultView.classList.remove("visible");
         quizView.classList.remove("hidden");
