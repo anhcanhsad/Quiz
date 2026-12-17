@@ -3,25 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Digital Skills Quiz – Thử thách kỹ năng số</title>
+  <title>Digital Skills Quiz – Chiến Sĩ Không Gian Mạng</title>
   <style>
     :root {
-      --bg: #f4f7fb;
-      --surface: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --correct: #15803d;
-      --correct-bg: #dcfce7;
-      --wrong: #b91c1c;
-      --wrong-bg: #fee2e2;
-      --warning: #92400e;
-      --warning-bg: #fef3c7;
+      --bg-dark: #090d16;
+      --panel: #111827;
+      --panel-border: #1f2937;
+      --neon-cyan: #22d3ee;
+      --neon-green: #4ade80;
+      --neon-red: #f87171;
+      --neon-amber: #fbbf24;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --radius: 14px;
-      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
     }
 
     * {
@@ -32,49 +26,50 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: var(--bg);
+      background: radial-gradient(circle at top, #172554 0%, #090d16 65%);
       color: var(--text);
-      line-height: 1.6;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 20px 16px;
+      padding: 16px;
+      line-height: 1.5;
     }
 
     .container {
       width: 100%;
-      max-width: 760px;
+      max-width: 820px;
       flex: 1;
       display: flex;
       flex-direction: column;
+      gap: 14px;
     }
 
     header {
       text-align: center;
-      margin-bottom: 20px;
     }
 
     header h1 {
-      font-size: 1.75rem;
-      color: var(--primary);
-      margin-bottom: 6px;
-      letter-spacing: -0.02em;
+      font-size: 1.65rem;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
     }
 
     header p {
       color: var(--muted);
-      font-size: 0.98rem;
+      font-size: 0.92rem;
+      margin-top: 4px;
     }
 
     .notice-bar {
-      background: var(--warning-bg);
-      color: var(--warning);
-      border: 1px solid #fcd34d;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--neon-amber);
+      border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      margin-bottom: 16px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
       display: none;
     }
 
@@ -82,106 +77,274 @@
       display: block;
     }
 
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 28px;
-      border: 1px solid #e2e8f0;
-    }
-
-    .stats-row {
+    /* HUD */
+    .hud {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 16px;
+      font-weight: 700;
       font-size: 0.95rem;
-      font-weight: 600;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hearts {
+      font-size: 1.15rem;
+      letter-spacing: 2px;
     }
 
     .badge {
-      background: var(--primary-soft);
-      color: var(--primary);
-      padding: 5px 12px;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      padding: 4px 12px;
       border-radius: 999px;
       font-size: 0.85rem;
-      font-weight: 600;
+    }
+
+    /* Battle Arena */
+    .arena {
+      position: relative;
+      height: 180px;
+      background:
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.95)),
+        repeating-linear-gradient(90deg, rgba(34, 211, 238, 0.06) 0 1px, transparent 1px 40px);
+      border: 2px solid #334155;
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 36px;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .arena::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: linear-gradient(90deg, #1e293b, #334155, #1e293b);
+      border-top: 2px solid #475569;
+    }
+
+    .arena.shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .fighter {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s ease, opacity 0.25s ease;
+    }
+
+    .fighter-icon {
+      font-size: 3.4rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+    }
+
+    .fighter-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #475569;
+    }
+
+    .soldier .fighter-label {
+      color: var(--neon-cyan);
+      border-color: rgba(34, 211, 238, 0.5);
+    }
+
+    .enemy .fighter-label {
+      color: var(--neon-red);
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+
+    .soldier.recoil {
+      transform: translateX(-10px);
+    }
+
+    .soldier.hit {
+      animation: flashHit 0.35s ease;
+    }
+
+    .enemy.destroyed {
+      transform: scale(1.25) rotate(12deg);
+      opacity: 0;
+    }
+
+    .enemy.attack {
+      transform: translateX(-28px);
+    }
+
+    @keyframes flashHit {
+      0%, 100% { filter: none; }
+      50% { filter: drop-shadow(0 0 18px #ef4444) brightness(1.4); }
+    }
+
+    .laser-beam {
+      position: absolute;
+      height: 6px;
+      top: 46%;
+      left: 110px;
+      right: 110px;
+      border-radius: 999px;
+      opacity: 0;
+      transform-origin: left center;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .laser-beam.fire-player {
+      background: linear-gradient(90deg, #38bdf8, #e0f2fe, #4ade80);
+      box-shadow: 0 0 16px #22d3ee;
+      animation: shootRight 0.35s ease-out forwards;
+    }
+
+    .laser-beam.fire-enemy {
+      transform-origin: right center;
+      background: linear-gradient(270deg, #f87171, #fecaca, #fb923c);
+      box-shadow: 0 0 16px #ef4444;
+      animation: shootLeft 0.35s ease-out forwards;
+    }
+
+    @keyframes shootRight {
+      0% { opacity: 1; transform: scaleX(0); }
+      60% { opacity: 1; transform: scaleX(1); }
+      100% { opacity: 0; transform: scaleX(1); }
+    }
+
+    @keyframes shootLeft {
+      0% { opacity: 1; transform: scaleX(0); }
+      60% { opacity: 1; transform: scaleX(1); }
+      100% { opacity: 0; transform: scaleX(1); }
+    }
+
+    .arena-status {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      color: var(--neon-amber);
+      z-index: 4;
+      white-space: nowrap;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
     .progress-track {
       width: 100%;
-      height: 10px;
-      background: #e2e8f0;
+      height: 8px;
+      background: #1e293b;
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 24px;
+      margin-bottom: 16px;
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--primary);
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
       transition: width 0.3s ease;
-    }
-
-    .question-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
     }
 
     .topic-tag {
       display: inline-block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #334155;
-      background: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0f172a;
+      background: var(--neon-cyan);
       padding: 3px 10px;
       border-radius: 6px;
+      margin-bottom: 10px;
     }
 
     .question-text {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 700;
-      margin-bottom: 20px;
-      color: #0f172a;
+      color: #f8fafc;
+      margin-bottom: 16px;
     }
 
     .options-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 18px;
     }
 
     .option-btn {
       width: 100%;
       text-align: left;
-      background: var(--surface);
-      border: 2px solid var(--border);
+      background: #1e293b;
+      border: 2px solid #334155;
       border-radius: 10px;
-      padding: 14px 16px;
-      font-size: 1rem;
+      padding: 13px 15px;
+      font-size: 0.98rem;
       color: var(--text);
       cursor: pointer;
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      transition: border-color 0.2s, background-color 0.2s, transform 0.05s;
       font-family: inherit;
+      transition: border-color 0.2s, background-color 0.2s, transform 0.08s;
     }
 
     .option-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: var(--primary-soft);
+      border-color: var(--neon-cyan);
+      background: #273549;
+      transform: translateX(3px);
     }
 
     .option-btn:focus-visible {
-      outline: 3px solid #93c5fd;
+      outline: 3px solid var(--neon-cyan);
       outline-offset: 2px;
     }
 
@@ -195,46 +358,46 @@
       width: 28px;
       height: 28px;
       border-radius: 6px;
-      background: #f1f5f9;
-      color: #334155;
-      font-weight: 700;
-      font-size: 0.9rem;
+      background: #0f172a;
+      color: var(--neon-cyan);
+      font-weight: 800;
+      font-size: 0.88rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #475569;
     }
 
     .option-btn.correct {
-      border-color: var(--correct);
-      background: var(--correct-bg);
-      color: #14532d;
+      border-color: var(--neon-green);
+      background: rgba(74, 222, 128, 0.16);
+      color: #dcfce7;
     }
 
     .option-btn.correct .option-key {
-      background: var(--correct);
-      color: #ffffff;
-      border-color: var(--correct);
+      background: var(--neon-green);
+      color: #052e16;
+      border-color: var(--neon-green);
     }
 
     .option-btn.wrong {
-      border-color: var(--wrong);
-      background: var(--wrong-bg);
-      color: #7f1d1d;
+      border-color: var(--neon-red);
+      background: rgba(248, 113, 113, 0.16);
+      color: #fee2e2;
     }
 
     .option-btn.wrong .option-key {
-      background: var(--wrong);
-      color: #ffffff;
-      border-color: var(--wrong);
+      background: var(--neon-red);
+      color: #450a0a;
+      border-color: var(--neon-red);
     }
 
     .feedback-box {
-      padding: 16px;
+      padding: 14px 16px;
       border-radius: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       display: none;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
     }
 
     .feedback-box.visible {
@@ -242,19 +405,19 @@
     }
 
     .feedback-box.correct {
-      background: var(--correct-bg);
-      border: 1px solid #86efac;
-      color: #14532d;
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: #dcfce7;
     }
 
     .feedback-box.wrong {
-      background: var(--wrong-bg);
-      border: 1px solid #fca5a5;
-      color: #7f1d1d;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fee2e2;
     }
 
     .feedback-title {
-      font-weight: 700;
+      font-weight: 800;
       margin-bottom: 4px;
     }
 
@@ -266,62 +429,55 @@
       flex-wrap: wrap;
     }
 
+    .keyboard-hint {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
     .btn {
-      padding: 12px 22px;
+      padding: 11px 22px;
       border-radius: 10px;
-      font-size: 0.98rem;
-      font-weight: 600;
+      font-size: 0.96rem;
+      font-weight: 700;
       cursor: pointer;
       border: none;
       font-family: inherit;
-      transition: background-color 0.2s, opacity 0.2s;
+      transition: background-color 0.2s, transform 0.08s;
     }
 
     .btn:focus-visible {
-      outline: 3px solid #93c5fd;
+      outline: 3px solid var(--neon-cyan);
       outline-offset: 2px;
     }
 
     .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
+      background: var(--neon-cyan);
+      color: #082f49;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
+      background: #67e8f9;
     }
 
     .btn-primary:disabled {
-      background: #94a3b8;
+      background: #475569;
+      color: #cbd5e1;
       cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: #1e293b;
-    }
-
-    .btn-secondary:hover {
-      background: #cbd5e1;
     }
 
     .btn-danger-outline {
       background: transparent;
-      color: var(--wrong);
-      border: 1px solid #fca5a5;
-      padding: 8px 14px;
-      font-size: 0.85rem;
+      color: var(--neon-red);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      padding: 6px 12px;
+      font-size: 0.82rem;
     }
 
     .btn-danger-outline:hover {
-      background: var(--wrong-bg);
+      background: rgba(248, 113, 113, 0.15);
     }
 
-    .keyboard-hint {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
+    /* Result View */
     .result-view {
       text-align: center;
       display: none;
@@ -335,85 +491,99 @@
       display: none;
     }
 
+    .result-badge {
+      font-size: 3.5rem;
+      margin-bottom: 8px;
+    }
+
+    .result-title {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+
+    .result-title.win {
+      color: var(--neon-green);
+    }
+
+    .result-title.lose {
+      color: var(--neon-red);
+    }
+
     .score-circle {
       width: 140px;
       height: 140px;
       border-radius: 50%;
-      background: var(--primary-soft);
-      border: 6px solid var(--primary);
+      background: rgba(34, 211, 238, 0.1);
+      border: 5px solid var(--neon-cyan);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 16px auto 20px;
+      margin: 14px auto 18px;
     }
 
     .score-number {
-      font-size: 2.3rem;
+      font-size: 2.2rem;
       font-weight: 800;
-      color: var(--primary);
+      color: var(--neon-cyan);
       line-height: 1;
     }
 
     .score-label {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
       margin-top: 4px;
     }
 
     .result-message {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 600;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .result-sub {
       color: var(--muted);
-      margin-bottom: 24px;
-      font-size: 0.95rem;
+      margin-bottom: 20px;
+      font-size: 0.94rem;
     }
 
     .storage-panel {
-      margin-top: 18px;
-      padding: 14px 18px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid #334155;
       border-radius: 12px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: var(--muted);
     }
 
     footer {
       text-align: center;
-      margin-top: 24px;
-      padding-top: 12px;
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
+      padding: 6px 0 12px;
     }
 
     @media (max-width: 560px) {
-      .card {
-        padding: 20px 16px;
+      .arena {
+        padding: 0 18px;
+        height: 150px;
       }
-
-      header h1 {
-        font-size: 1.4rem;
+      .fighter-icon {
+        font-size: 2.6rem;
       }
-
-      .question-text {
-        font-size: 1.08rem;
+      .laser-beam {
+        left: 72px;
+        right: 72px;
       }
-
       .controls {
         flex-direction: column-reverse;
         align-items: stretch;
       }
-
       .controls .btn {
         width: 100%;
       }
@@ -423,33 +593,50 @@
 <body>
   <div class="container">
     <header>
-      <h1>Digital Skills Quiz – Thử thách kỹ năng số</h1>
-      <p>20 câu hỏi trắc nghiệm về CNTT, AI có trách nhiệm, kiểm chứng nguồn và an toàn dữ liệu.</p>
+      <h1>Digital Skills Quiz – Chiến Sĩ Không Gian Mạng</h1>
+      <p>Chọn đúng đáp án để khai hỏa tiêu diệt kẻ thù. Chọn sai sẽ trúng đòn và mất 1 mạng!</p>
     </header>
 
     <div id="storage-warning" class="notice-bar" role="alert">
-      Trình duyệt đang chặn hoặc không hỗ trợ lưu trữ cục bộ (localStorage). Ứng dụng vẫn hoạt động bình thường nhưng sẽ không lưu điểm cao nhất sau khi đóng trang.
+      Trình duyệt đang chặn hoặc không hỗ trợ localStorage. Trò chơi vẫn chạy bình thường nhưng sẽ không lưu kỷ lục điểm cao nhất.
     </div>
 
-    <main class="card">
-      <!-- Màn hình câu hỏi -->
-      <section id="quiz-view" class="quiz-view" aria-live="polite">
-        <div class="stats-row">
-          <span id="progress-text">Câu 1 / 20</span>
-          <span id="score-text" class="badge">Điểm: 0 / 20</span>
-        </div>
+    <div class="hud">
+      <div class="hud-group">
+        <span>Sinh lực: <span id="lives-display" class="hearts" aria-label="Số mạng còn lại">❤️❤️❤️</span></span>
+        <span id="progress-text">Đợt 1 / 20</span>
+      </div>
+      <div class="hud-group">
+        <span id="score-text" class="badge">Tiêu diệt: 0 / 20</span>
+      </div>
+    </div>
 
+    <section id="arena" class="arena" aria-label="Chiến trường mô phỏng">
+      <div id="arena-status" class="arena-status">Sẵn sàng khai hỏa</div>
+      <div id="laser-beam" class="laser-beam"></div>
+
+      <div id="soldier" class="fighter soldier">
+        <div class="fighter-icon" aria-hidden="true">🪖</div>
+        <span class="fighter-label">Chiến sĩ số</span>
+      </div>
+
+      <div id="enemy" class="fighter enemy">
+        <div id="enemy-icon" class="fighter-icon" aria-hidden="true">👾</div>
+        <span id="enemy-label" class="fighter-label">Mã độc</span>
+      </div>
+    </section>
+
+    <main class="card">
+      <!-- Màn hình chiến đấu -->
+      <section id="quiz-view" class="quiz-view" aria-live="polite">
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="1" id="progress-bar-container">
           <div id="progress-fill" class="progress-fill"></div>
         </div>
 
-        <div class="question-meta">
-          <span id="topic-tag" class="topic-tag">Chủ đề</span>
-        </div>
+        <span id="topic-tag" class="topic-tag">Chủ đề</span>
+        <h2 id="question-text" class="question-text">Đang tải mục tiêu...</h2>
 
-        <h2 id="question-text" class="question-text">Đang tải câu hỏi...</h2>
-
-        <div id="options-list" class="options-list" role="group" aria-label="Các phương án trả lời"></div>
+        <div id="options-list" class="options-list" role="group" aria-label="Chọn đạn đáp án để bắn"></div>
 
         <div id="feedback-box" class="feedback-box" role="status" aria-live="polite">
           <div id="feedback-title" class="feedback-title"></div>
@@ -457,26 +644,27 @@
         </div>
 
         <div class="controls">
-          <span class="keyboard-hint">Phím tắt: 1–4 hoặc A–D để chọn, Enter để tiếp.</span>
-          <button id="next-btn" class="btn btn-primary" type="button" disabled>Câu tiếp theo</button>
+          <span class="keyboard-hint">Phím tắt: 1–4 hoặc A–D để bắn, Enter để sang đợt tiếp.</span>
+          <button id="next-btn" class="btn btn-primary" type="button" disabled>Mục tiêu tiếp theo</button>
         </div>
       </section>
 
       <!-- Màn hình kết quả -->
       <section id="result-view" class="result-view" aria-live="polite">
-        <h2>Hoàn thành thử thách!</h2>
+        <div id="result-badge" class="result-badge" aria-hidden="true">🏆</div>
+        <h2 id="result-title" class="result-title">Nhiệm vụ hoàn thành!</h2>
         <div class="score-circle">
           <span id="final-score" class="score-number">0/20</span>
-          <span class="score-label">Số câu đúng</span>
+          <span class="score-label">Kẻ thù đã diệt</span>
         </div>
         <p id="result-message" class="result-message"></p>
         <p id="result-sub" class="result-sub"></p>
-        <button id="restart-btn" class="btn btn-primary" type="button">Chơi lại từ đầu</button>
+        <button id="restart-btn" class="btn btn-primary" type="button">Chơi lại chiến dịch</button>
       </section>
     </main>
 
     <div class="storage-panel">
-      <div id="best-score-info">Điểm cao nhất trên trình duyệt này: chưa có (dữ liệu chỉ lưu cục bộ, không đồng bộ giữa các thiết bị).</div>
+      <div id="best-score-info">Kỷ lục trên trình duyệt này: chưa có (chỉ lưu cục bộ, không đồng bộ giữa các máy).</div>
       <button id="clear-data-btn" class="btn btn-danger-outline" type="button">Xóa dữ liệu đã lưu</button>
     </div>
 
@@ -488,6 +676,17 @@
   <script>
     (function () {
       "use strict";
+
+      const MAX_LIVES = 3;
+      const STORAGE_KEY = "digital_skills_shooter_best_v1";
+      const OPTION_LABELS = ["A", "B", "C", "D"];
+
+      const ENEMIES = {
+        "An toàn dữ liệu": { icon: "🦠", name: "Mã độc" },
+        "CNTT cơ bản": { icon: "🤖", name: "Bot lỗi" },
+        "AI có trách nhiệm": { icon: "👁️", name: "Ảo giác AI" },
+        "Kiểm chứng nguồn": { icon: "🎭", name: "Tin giả" }
+      };
 
       const QUESTIONS = [
         {
@@ -732,16 +931,16 @@
         }
       ];
 
-      const STORAGE_KEY = "digital_skills_quiz_best_score_v1";
-      const OPTION_LABELS = ["A", "B", "C", "D"];
-
       let currentIndex = 0;
       let score = 0;
+      let lives = MAX_LIVES;
       let answeredCurrent = false;
+      let gameOver = false;
       let storageAvailable = false;
 
       const quizView = document.getElementById("quiz-view");
       const resultView = document.getElementById("result-view");
+      const livesDisplay = document.getElementById("lives-display");
       const progressText = document.getElementById("progress-text");
       const progressFill = document.getElementById("progress-fill");
       const progressBarContainer = document.getElementById("progress-bar-container");
@@ -754,6 +953,8 @@
       const feedbackExplanation = document.getElementById("feedback-explanation");
       const nextBtn = document.getElementById("next-btn");
       const restartBtn = document.getElementById("restart-btn");
+      const resultBadge = document.getElementById("result-badge");
+      const resultTitle = document.getElementById("result-title");
       const finalScore = document.getElementById("final-score");
       const resultMessage = document.getElementById("result-message");
       const resultSub = document.getElementById("result-sub");
@@ -761,9 +962,17 @@
       const bestScoreInfo = document.getElementById("best-score-info");
       const clearDataBtn = document.getElementById("clear-data-btn");
 
+      const arena = document.getElementById("arena");
+      const arenaStatus = document.getElementById("arena-status");
+      const laserBeam = document.getElementById("laser-beam");
+      const soldier = document.getElementById("soldier");
+      const enemy = document.getElementById("enemy");
+      const enemyIcon = document.getElementById("enemy-icon");
+      const enemyLabel = document.getElementById("enemy-label");
+
       function checkStorage() {
         try {
-          const testKey = "__quiz_storage_test__";
+          const testKey = "__shooter_storage_test__";
           window.localStorage.setItem(testKey, "1");
           window.localStorage.removeItem(testKey);
           storageAvailable = true;
@@ -780,9 +989,7 @@
           const raw = window.localStorage.getItem(STORAGE_KEY);
           if (raw === null) return null;
           const parsed = Number(raw);
-          if (!Number.isInteger(parsed) || parsed < 0 || parsed > QUESTIONS.length) {
-            return null;
-          }
+          if (!Number.isInteger(parsed) || parsed < 0 || parsed > QUESTIONS.length) return null;
           return parsed;
         } catch (err) {
           storageAvailable = false;
@@ -807,15 +1014,15 @@
       function updateBestScoreDisplay() {
         const best = readBestScore();
         if (!storageAvailable) {
-          bestScoreInfo.textContent = "Điểm cao nhất: không khả dụng (trình duyệt đang chặn localStorage).";
+          bestScoreInfo.textContent = "Kỷ lục: không khả dụng (trình duyệt đang chặn localStorage).";
           clearDataBtn.disabled = true;
           return;
         }
         clearDataBtn.disabled = false;
         if (best === null) {
-          bestScoreInfo.textContent = "Điểm cao nhất trên trình duyệt này: chưa có (chỉ lưu cục bộ, không đồng bộ giữa các máy).";
+          bestScoreInfo.textContent = "Kỷ lục trên trình duyệt này: chưa có (chỉ lưu cục bộ, không đồng bộ giữa các máy).";
         } else {
-          bestScoreInfo.textContent = "Điểm cao nhất trên trình duyệt này: " + best + "/" + QUESTIONS.length + " (chỉ lưu cục bộ, không đồng bộ giữa các máy).";
+          bestScoreInfo.textContent = "Kỷ lục trên trình duyệt này: " + best + "/" + QUESTIONS.length + " kẻ thù (chỉ lưu cục bộ, không đồng bộ giữa các máy).";
         }
       }
 
@@ -831,13 +1038,35 @@
         }
       }
 
+      function renderLives() {
+        let hearts = "";
+        for (let i = 0; i < MAX_LIVES; i += 1) {
+          hearts += (i < lives) ? "❤️" : "🖤";
+        }
+        livesDisplay.textContent = hearts;
+      }
+
+      function resetArenaAnimations() {
+        laserBeam.className = "laser-beam";
+        soldier.classList.remove("recoil", "hit");
+        enemy.classList.remove("destroyed", "attack");
+        arena.classList.remove("shake");
+      }
+
       function renderQuestion() {
         answeredCurrent = false;
         const q = QUESTIONS[currentIndex];
         const total = QUESTIONS.length;
+        const enemyInfo = ENEMIES[q.topic] || { icon: "👾", name: "Kẻ thù" };
 
-        progressText.textContent = "Câu " + (currentIndex + 1) + " / " + total;
-        scoreText.textContent = "Điểm: " + score + " / " + total;
+        resetArenaAnimations();
+        enemyIcon.textContent = enemyInfo.icon;
+        enemyLabel.textContent = enemyInfo.name;
+        arenaStatus.textContent = "Mục tiêu: " + enemyInfo.name + " xuất hiện!";
+
+        renderLives();
+        progressText.textContent = "Đợt " + (currentIndex + 1) + " / " + total;
+        scoreText.textContent = "Tiêu diệt: " + score + " / " + total;
         progressFill.style.width = (((currentIndex + 1) / total) * 100) + "%";
         progressBarContainer.setAttribute("aria-valuenow", String(currentIndex + 1));
 
@@ -872,19 +1101,15 @@
         feedbackExplanation.textContent = "";
 
         nextBtn.disabled = true;
-        nextBtn.textContent = (currentIndex === total - 1) ? "Xem kết quả" : "Câu tiếp theo";
+        nextBtn.textContent = (currentIndex === total - 1) ? "Xem kết quả chiến dịch" : "Mục tiêu tiếp theo";
       }
 
       function handleSelectOption(selectedIndex) {
-        if (answeredCurrent) return;
+        if (answeredCurrent || gameOver) return;
         answeredCurrent = true;
 
         const q = QUESTIONS[currentIndex];
         const isCorrect = selectedIndex === q.correctIndex;
-
-        if (isCorrect) {
-          score += 1;
-        }
 
         const buttons = optionsList.querySelectorAll(".option-btn");
         buttons.forEach(function (btn, idx) {
@@ -896,13 +1121,36 @@
           }
         });
 
-        scoreText.textContent = "Điểm: " + score + " / " + QUESTIONS.length;
+        // Reset animation before triggering
+        void laserBeam.offsetWidth;
 
-        feedbackBox.className = "feedback-box visible " + (isCorrect ? "correct" : "wrong");
-        feedbackTitle.textContent = isCorrect
-          ? "Chính xác!"
-          : "Chưa đúng. Đáp án đúng là " + OPTION_LABELS[q.correctIndex] + ".";
+        if (isCorrect) {
+          score += 1;
+          soldier.classList.add("recoil");
+          laserBeam.className = "laser-beam fire-player";
+          enemy.classList.add("destroyed");
+          arenaStatus.textContent = "🎯 Trúng đích! Kẻ thù đã bị tiêu diệt!";
+          feedbackBox.className = "feedback-box visible correct";
+          feedbackTitle.textContent = "Bắn chính xác! Đã tiêu diệt kẻ thù.";
+        } else {
+          lives = Math.max(0, lives - 1);
+          renderLives();
+          enemy.classList.add("attack");
+          laserBeam.className = "laser-beam fire-enemy";
+          soldier.classList.add("hit");
+          arena.classList.add("shake");
+          arenaStatus.textContent = "💥 Trúng đòn! Bạn mất 1 mạng!";
+          feedbackBox.className = "feedback-box visible wrong";
+          feedbackTitle.textContent = "Bắn trượt! Đáp án đúng là " + OPTION_LABELS[q.correctIndex] + " (mất 1 mạng).";
+        }
+
+        scoreText.textContent = "Tiêu diệt: " + score + " / " + QUESTIONS.length;
         feedbackExplanation.textContent = q.explanation;
+
+        if (lives === 0) {
+          gameOver = true;
+          nextBtn.textContent = "Xem kết quả (Hết mạng)";
+        }
 
         nextBtn.disabled = false;
         nextBtn.focus();
@@ -911,11 +1159,11 @@
       function handleNext() {
         if (!answeredCurrent) return;
 
-        if (currentIndex < QUESTIONS.length - 1) {
+        if (lives === 0 || currentIndex >= QUESTIONS.length - 1) {
+          showResults();
+        } else {
           currentIndex += 1;
           renderQuestion();
-        } else {
-          showResults();
         }
       }
 
@@ -927,18 +1175,24 @@
         saveBestScore(score);
         updateBestScoreDisplay();
 
-        if (score === QUESTIONS.length) {
-          resultMessage.textContent = "Xuất sắc! Bạn đã nắm vững toàn bộ kiến thức kỹ năng số.";
-          resultSub.textContent = "Hãy tiếp tục duy trì thói quen kiểm chứng nguồn và bảo mật dữ liệu mỗi ngày.";
-        } else if (score >= 14) {
-          resultMessage.textContent = "Làm tốt lắm! Bạn có nền tảng kỹ năng số vững vàng.";
-          resultSub.textContent = "Bạn có thể chơi lại để củng cố thêm một vài câu chưa đúng.";
-        } else if (score >= 8) {
-          resultMessage.textContent = "Khá ổn, bạn đã nắm được những nguyên tắc cơ bản.";
-          resultSub.textContent = "Thử chơi lại để ôn tập thêm về AI có trách nhiệm và an toàn dữ liệu nhé.";
+        if (lives === 0) {
+          resultBadge.textContent = "💀";
+          resultTitle.textContent = "Nhiệm vụ thất bại!";
+          resultTitle.className = "result-title lose";
+          resultMessage.textContent = "Bạn đã hết sinh lực trước khi hoàn thành chiến dịch.";
+          resultSub.textContent = "Đọc kỹ phần giải thích và chơi lại để hạ gục toàn bộ 20 kẻ thù nhé!";
+        } else if (score === QUESTIONS.length) {
+          resultBadge.textContent = "🏆";
+          resultTitle.textContent = "Chiến thắng tuyệt đối!";
+          resultTitle.className = "result-title win";
+          resultMessage.textContent = "Xuất sắc! Bạn đã tiêu diệt toàn bộ 20 kẻ thù không gian mạng.";
+          resultSub.textContent = "Kỹ năng số, kiểm chứng nguồn và an toàn dữ liệu của bạn thật vững vàng.";
         } else {
-          resultMessage.textContent = "Đừng nản nhé! Đây là dịp tốt để làm quen với các kỹ năng số thiết yếu.";
-          resultSub.textContent = "Hãy nhấn chơi lại và đọc kỹ phần giải thích sau mỗi câu.";
+          resultBadge.textContent = "🎖️";
+          resultTitle.textContent = "Hoàn thành chiến dịch!";
+          resultTitle.className = "result-title win";
+          resultMessage.textContent = "Bạn đã sống sót đến đợt cuối với " + lives + " mạng còn lại.";
+          resultSub.textContent = "Hãy chơi lại để đạt thành tích 20/20 không trượt phát nào!";
         }
 
         restartBtn.focus();
@@ -947,7 +1201,9 @@
       function restartQuiz() {
         currentIndex = 0;
         score = 0;
+        lives = MAX_LIVES;
         answeredCurrent = false;
+        gameOver = false;
         resultView.classList.remove("visible");
         quizView.classList.remove("hidden");
         renderQuestion();
@@ -958,9 +1214,6 @@
         const isQuizActive = !quizView.classList.contains("hidden");
 
         if (!isQuizActive) {
-          if (key === "enter" && document.activeElement === restartBtn) {
-            return;
-          }
           return;
         }
 
