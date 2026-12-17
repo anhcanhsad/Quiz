@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Digital Skills Quiz – Chiến Sĩ Không Gian Mạng</title>
+  <title>Digital Skills Quiz – Đường Đua Kỹ Năng Số</title>
   <style>
     :root {
-      --bg-dark: #090d16;
-      --panel: #111827;
-      --panel-border: #1f2937;
-      --neon-cyan: #22d3ee;
-      --neon-green: #4ade80;
-      --neon-red: #f87171;
-      --neon-amber: #fbbf24;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-border: #334155;
+      --road-bg: #27303f;
+      --road-edge: #f8fafc;
+      --accent: #38bdf8;
+      --green: #4ade80;
+      --red: #f87171;
+      --amber: #fbbf24;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --radius: 14px;
@@ -26,7 +28,7 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, #090d16 65%);
+      background: linear-gradient(180deg, #0b1120 0%, #172554 100%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -38,7 +40,7 @@
 
     .container {
       width: 100%;
-      max-width: 820px;
+      max-width: 860px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -51,10 +53,10 @@
 
     header h1 {
       font-size: 1.65rem;
-      color: var(--neon-cyan);
+      color: var(--amber);
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      text-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+      text-shadow: 0 2px 12px rgba(251, 191, 36, 0.35);
     }
 
     header p {
@@ -65,7 +67,7 @@
 
     .notice-bar {
       background: rgba(251, 191, 36, 0.14);
-      color: var(--neon-amber);
+      color: var(--amber);
       border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 10px;
       padding: 8px 14px;
@@ -79,8 +81,8 @@
 
     /* HUD */
     .hud {
-      background: rgba(17, 24, 39, 0.9);
-      border: 1px solid #334155;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #475569;
       border-radius: 12px;
       padding: 12px 16px;
       display: flex;
@@ -99,53 +101,41 @@
       flex-wrap: wrap;
     }
 
-    .hearts {
+    .damage-icons {
       font-size: 1.15rem;
       letter-spacing: 2px;
     }
 
     .badge {
-      background: rgba(34, 211, 238, 0.12);
-      color: var(--neon-cyan);
-      border: 1px solid rgba(34, 211, 238, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.45);
       padding: 4px 12px;
       border-radius: 999px;
       font-size: 0.85rem;
     }
 
-    /* Battle Arena */
-    .arena {
+    /* Road Track Arena */
+    .track-wrap {
       position: relative;
-      height: 180px;
-      background:
-        linear-gradient(to bottom, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.95)),
-        repeating-linear-gradient(90deg, rgba(34, 211, 238, 0.06) 0 1px, transparent 1px 40px);
-      border: 2px solid #334155;
+      height: 220px;
+      background: var(--road-bg);
+      border-top: 6px solid #475569;
+      border-bottom: 6px solid #475569;
+      border-left: 10px solid #eab308;
+      border-right: 10px solid #eab308;
       border-radius: var(--radius);
       overflow: hidden;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 36px;
-      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.65), 0 12px 28px rgba(0, 0, 0, 0.45);
     }
 
-    .arena::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 22px;
-      background: linear-gradient(90deg, #1e293b, #334155, #1e293b);
-      border-top: 2px solid #475569;
+    .track-wrap.shake {
+      animation: trackShake 0.45s ease;
     }
 
-    .arena.shake {
-      animation: shake 0.35s ease;
-    }
-
-    @keyframes shake {
+    @keyframes trackShake {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-8px); }
       40% { transform: translateX(8px); }
@@ -153,134 +143,223 @@
       80% { transform: translateX(6px); }
     }
 
-    .fighter {
+    .lane {
       position: relative;
-      z-index: 2;
+      height: 100%;
+      border-right: 3px dashed rgba(248, 250, 252, 0.35);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      transition: transform 0.2s ease, opacity 0.25s ease;
+      justify-content: flex-start;
+      padding-top: 12px;
+      overflow: hidden;
+      transition: background-color 0.2s;
     }
 
-    .fighter-icon {
-      font-size: 3.4rem;
-      line-height: 1;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+    .lane:last-of-type {
+      border-right: none;
     }
 
-    .fighter-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #475569;
-    }
-
-    .soldier .fighter-label {
-      color: var(--neon-cyan);
-      border-color: rgba(34, 211, 238, 0.5);
-    }
-
-    .enemy .fighter-label {
-      color: var(--neon-red);
-      border-color: rgba(248, 113, 113, 0.5);
-    }
-
-    .soldier.recoil {
-      transform: translateX(-10px);
-    }
-
-    .soldier.hit {
-      animation: flashHit 0.35s ease;
-    }
-
-    .enemy.destroyed {
-      transform: scale(1.25) rotate(12deg);
-      opacity: 0;
-    }
-
-    .enemy.attack {
-      transform: translateX(-28px);
-    }
-
-    @keyframes flashHit {
-      0%, 100% { filter: none; }
-      50% { filter: drop-shadow(0 0 18px #ef4444) brightness(1.4); }
-    }
-
-    .laser-beam {
+    /* Moving asphalt dashes */
+    .lane::before {
+      content: "";
       position: absolute;
-      height: 6px;
-      top: 46%;
-      left: 110px;
-      right: 110px;
-      border-radius: 999px;
-      opacity: 0;
-      transform-origin: left center;
-      pointer-events: none;
-      z-index: 3;
-    }
-
-    .laser-beam.fire-player {
-      background: linear-gradient(90deg, #38bdf8, #e0f2fe, #4ade80);
-      box-shadow: 0 0 16px #22d3ee;
-      animation: shootRight 0.35s ease-out forwards;
-    }
-
-    .laser-beam.fire-enemy {
-      transform-origin: right center;
-      background: linear-gradient(270deg, #f87171, #fecaca, #fb923c);
-      box-shadow: 0 0 16px #ef4444;
-      animation: shootLeft 0.35s ease-out forwards;
-    }
-
-    @keyframes shootRight {
-      0% { opacity: 1; transform: scaleX(0); }
-      60% { opacity: 1; transform: scaleX(1); }
-      100% { opacity: 0; transform: scaleX(1); }
-    }
-
-    @keyframes shootLeft {
-      0% { opacity: 1; transform: scaleX(0); }
-      60% { opacity: 1; transform: scaleX(1); }
-      100% { opacity: 0; transform: scaleX(1); }
-    }
-
-    .arena-status {
-      position: absolute;
-      top: 12px;
+      top: -60px;
       left: 50%;
+      width: 4px;
+      height: calc(100% + 120px);
       transform: translateX(-50%);
-      font-size: 0.88rem;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(248, 250, 252, 0.16) 0px,
+        rgba(248, 250, 252, 0.16) 24px,
+        transparent 24px,
+        transparent 52px
+      );
+      animation: roadScroll 0.85s linear infinite;
+      pointer-events: none;
+    }
+
+    .track-wrap.paused .lane::before {
+      animation-play-state: paused;
+    }
+
+    .track-wrap.boost .lane::before {
+      animation-duration: 0.32s;
+    }
+
+    @keyframes roadScroll {
+      0% { transform: translate(-50%, 0); }
+      100% { transform: translate(-50%, 52px); }
+    }
+
+    .lane-label {
+      position: relative;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.5);
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 4px 12px;
+      font-size: 0.85rem;
+      padding: 2px 10px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #334155;
-      color: var(--neon-amber);
-      z-index: 4;
+      letter-spacing: 0.04em;
+    }
+
+    .lane.correct-lane {
+      background: rgba(74, 222, 128, 0.18);
+    }
+
+    .lane.wrong-lane {
+      background: rgba(248, 113, 113, 0.22);
+    }
+
+    .hazard-gate {
+      position: relative;
+      z-index: 3;
+      margin-top: 26px;
+      font-size: 2rem;
+      opacity: 0;
+      transform: translateY(-20px) scale(0.8);
+      transition: opacity 0.25s ease, transform 0.35s ease;
+    }
+
+    .hazard-gate.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Car sprite */
+    .car {
+      position: absolute;
+      bottom: 18px;
+      left: 12.5%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.35s ease;
+      pointer-events: none;
+    }
+
+    .car-body {
+      font-size: 3rem;
+      line-height: 1;
+      display: inline-block;
+      transform: rotate(-90deg);
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.7));
+      animation: carVibrate 0.22s ease-in-out infinite alternate;
+    }
+
+    .car.boosting .car-body {
+      filter: drop-shadow(0 0 18px rgba(74, 222, 128, 0.9));
+    }
+
+    .car.boosting {
+      bottom: 42px;
+    }
+
+    .car.crashed .car-body {
+      animation: carCrash 0.55s ease-out forwards;
+      filter: drop-shadow(0 0 18px rgba(248, 113, 113, 0.95));
+    }
+
+    .track-wrap.paused .car-body {
+      animation-play-state: paused;
+    }
+
+    @keyframes carVibrate {
+      0% { transform: rotate(-90deg) translateX(0px); }
+      100% { transform: rotate(-90deg) translateX(2px); }
+    }
+
+    @keyframes carCrash {
+      0% { transform: rotate(-90deg) scale(1); }
+      35% { transform: rotate(-62deg) scale(1.18); }
+      70% { transform: rotate(-112deg) scale(1.06); }
+      100% { transform: rotate(-90deg) scale(0.96); }
+    }
+
+    .car-exhaust {
+      font-size: 1.1rem;
+      margin-top: -6px;
+      opacity: 0.8;
+      animation: exhaustPulse 0.25s infinite alternate;
+    }
+
+    .car.crashed .car-exhaust {
+      content: "💥";
+    }
+
+    @keyframes exhaustPulse {
+      0% { transform: scale(0.85); opacity: 0.55; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+
+    .track-status {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      z-index: 6;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #475569;
+      color: var(--amber);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .fx-popup {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 7;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      pointer-events: none;
       white-space: nowrap;
+    }
+
+    .fx-popup.win {
+      background: var(--green);
+      color: #052e16;
+      box-shadow: 0 0 20px rgba(74, 222, 128, 0.8);
+      animation: popAlert 0.85s ease-out forwards;
+    }
+
+    .fx-popup.crash {
+      background: var(--red);
+      color: #450a0a;
+      box-shadow: 0 0 20px rgba(248, 113, 113, 0.8);
+      animation: popAlert 0.85s ease-out forwards;
+    }
+
+    @keyframes popAlert {
+      0% { opacity: 1; transform: translate(-50%, -35%) scale(0.85); }
+      35% { opacity: 1; transform: translate(-50%, -55%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -85%) scale(1); }
     }
 
     /* Main Card */
     .card {
       background: var(--panel);
-      border: 1px solid #334155;
+      border: 1px solid var(--panel-border);
       border-radius: var(--radius);
       padding: 22px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
     }
 
     .progress-track {
       width: 100%;
       height: 8px;
-      background: #1e293b;
+      background: #0f172a;
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 16px;
@@ -289,7 +368,7 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+      background: linear-gradient(90deg, var(--accent), var(--green));
       transition: width 0.3s ease;
     }
 
@@ -299,8 +378,8 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #0f172a;
-      background: var(--neon-cyan);
+      color: #082f49;
+      background: var(--accent);
       padding: 3px 10px;
       border-radius: 6px;
       margin-bottom: 10px;
@@ -323,7 +402,7 @@
     .option-btn {
       width: 100%;
       text-align: left;
-      background: #1e293b;
+      background: #0f172a;
       border: 2px solid #334155;
       border-radius: 10px;
       padding: 13px 15px;
@@ -338,13 +417,13 @@
     }
 
     .option-btn:hover:not(:disabled) {
-      border-color: var(--neon-cyan);
-      background: #273549;
+      border-color: var(--amber);
+      background: #1e293b;
       transform: translateX(3px);
     }
 
     .option-btn:focus-visible {
-      outline: 3px solid var(--neon-cyan);
+      outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
 
@@ -355,13 +434,14 @@
 
     .option-key {
       flex-shrink: 0;
-      width: 28px;
+      min-width: 58px;
       height: 28px;
+      padding: 0 8px;
       border-radius: 6px;
-      background: #0f172a;
-      color: var(--neon-cyan);
+      background: #1e293b;
+      color: var(--amber);
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -369,27 +449,27 @@
     }
 
     .option-btn.correct {
-      border-color: var(--neon-green);
+      border-color: var(--green);
       background: rgba(74, 222, 128, 0.16);
       color: #dcfce7;
     }
 
     .option-btn.correct .option-key {
-      background: var(--neon-green);
+      background: var(--green);
       color: #052e16;
-      border-color: var(--neon-green);
+      border-color: var(--green);
     }
 
     .option-btn.wrong {
-      border-color: var(--neon-red);
+      border-color: var(--red);
       background: rgba(248, 113, 113, 0.16);
       color: #fee2e2;
     }
 
     .option-btn.wrong .option-key {
-      background: var(--neon-red);
+      background: var(--red);
       color: #450a0a;
-      border-color: var(--neon-red);
+      border-color: var(--red);
     }
 
     .feedback-box {
@@ -442,21 +522,21 @@
       cursor: pointer;
       border: none;
       font-family: inherit;
-      transition: background-color 0.2s, transform 0.08s;
+      transition: background-color 0.2s;
     }
 
     .btn:focus-visible {
-      outline: 3px solid var(--neon-cyan);
+      outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
 
     .btn-primary {
-      background: var(--neon-cyan);
-      color: #082f49;
+      background: var(--amber);
+      color: #1e1b4b;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: #67e8f9;
+      background: #fcd34d;
     }
 
     .btn-primary:disabled {
@@ -467,7 +547,7 @@
 
     .btn-danger-outline {
       background: transparent;
-      color: var(--neon-red);
+      color: var(--red);
       border: 1px solid rgba(248, 113, 113, 0.5);
       padding: 6px 12px;
       font-size: 0.82rem;
@@ -502,19 +582,19 @@
     }
 
     .result-title.win {
-      color: var(--neon-green);
+      color: var(--green);
     }
 
     .result-title.lose {
-      color: var(--neon-red);
+      color: var(--red);
     }
 
     .score-circle {
       width: 140px;
       height: 140px;
       border-radius: 50%;
-      background: rgba(34, 211, 238, 0.1);
-      border: 5px solid var(--neon-cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 5px solid var(--accent);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -525,7 +605,7 @@
     .score-number {
       font-size: 2.2rem;
       font-weight: 800;
-      color: var(--neon-cyan);
+      color: var(--accent);
       line-height: 1;
     }
 
@@ -548,7 +628,7 @@
     }
 
     .storage-panel {
-      background: rgba(17, 24, 39, 0.85);
+      background: rgba(30, 41, 59, 0.85);
       border: 1px solid #334155;
       border-radius: 12px;
       padding: 12px 16px;
@@ -568,17 +648,31 @@
       padding: 6px 0 12px;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .lane::before,
+      .car-body,
+      .car-exhaust,
+      .track-wrap.shake,
+      .fx-popup.win,
+      .fx-popup.crash {
+        animation: none !important;
+      }
+      .fx-popup.win,
+      .fx-popup.crash {
+        opacity: 1;
+      }
+    }
+
     @media (max-width: 560px) {
-      .arena {
-        padding: 0 18px;
-        height: 150px;
+      .track-wrap {
+        height: 185px;
       }
-      .fighter-icon {
-        font-size: 2.6rem;
+      .car-body {
+        font-size: 2.3rem;
       }
-      .laser-beam {
-        left: 72px;
-        right: 72px;
+      .lane-label {
+        font-size: 0.72rem;
+        padding: 2px 6px;
       }
       .controls {
         flex-direction: column-reverse;
@@ -593,50 +687,62 @@
 <body>
   <div class="container">
     <header>
-      <h1>Digital Skills Quiz – Chiến Sĩ Không Gian Mạng</h1>
-      <p>Chọn đúng đáp án để khai hỏa tiêu diệt kẻ thù. Chọn sai sẽ trúng đòn và mất 1 mạng!</p>
+      <h1>Digital Skills Quiz – Đường Đua Kỹ Năng Số</h1>
+      <p>Chọn đúng làn đường (A, B, C, D) để xe vượt qua an toàn. Chọn sai sẽ hỏng xe — quá 3 lần xe hư hoàn toàn!</p>
     </header>
 
     <div id="storage-warning" class="notice-bar" role="alert">
-      Trình duyệt đang chặn hoặc không hỗ trợ localStorage. Trò chơi vẫn chạy bình thường nhưng sẽ không lưu kỷ lục điểm cao nhất.
+      Trình duyệt đang chặn hoặc không hỗ trợ localStorage. Trò chơi vẫn hoạt động bình thường nhưng sẽ không lưu kỷ lục điểm cao nhất.
     </div>
 
     <div class="hud">
       <div class="hud-group">
-        <span>Sinh lực: <span id="lives-display" class="hearts" aria-label="Số mạng còn lại">❤️❤️❤️</span></span>
-        <span id="progress-text">Đợt 1 / 20</span>
+        <span>Độ bền xe: <span id="lives-display" class="damage-icons" aria-label="Số lần hỏng xe còn lại">🔧🔧🔧</span></span>
+        <span id="progress-text">Chặng 1 / 20</span>
       </div>
       <div class="hud-group">
-        <span id="score-text" class="badge">Tiêu diệt: 0 / 20</span>
+        <span id="score-text" class="badge">Vượt qua: 0 / 20</span>
       </div>
     </div>
 
-    <section id="arena" class="arena" aria-label="Chiến trường mô phỏng">
-      <div id="arena-status" class="arena-status">Sẵn sàng khai hỏa</div>
-      <div id="laser-beam" class="laser-beam"></div>
-
-      <div id="soldier" class="fighter soldier">
-        <div class="fighter-icon" aria-hidden="true">🪖</div>
-        <span class="fighter-label">Chiến sĩ số</span>
+    <section id="track-wrap" class="track-wrap" aria-label="Đường đua 4 làn">
+      <div class="lane" data-lane="0">
+        <span class="lane-label">Làn A</span>
+        <div class="hazard-gate" aria-hidden="true"></div>
+      </div>
+      <div class="lane" data-lane="1">
+        <span class="lane-label">Làn B</span>
+        <div class="hazard-gate" aria-hidden="true"></div>
+      </div>
+      <div class="lane" data-lane="2">
+        <span class="lane-label">Làn C</span>
+        <div class="hazard-gate" aria-hidden="true"></div>
+      </div>
+      <div class="lane" data-lane="3">
+        <span class="lane-label">Làn D</span>
+        <div class="hazard-gate" aria-hidden="true"></div>
       </div>
 
-      <div id="enemy" class="fighter enemy">
-        <div id="enemy-icon" class="fighter-icon" aria-hidden="true">👾</div>
-        <span id="enemy-label" class="fighter-label">Mã độc</span>
+      <div id="car" class="car" aria-hidden="true">
+        <div id="car-body" class="car-body">🏎️</div>
+        <div id="car-exhaust" class="car-exhaust">💨</div>
       </div>
+
+      <div id="fx-popup" class="fx-popup" aria-hidden="true"></div>
+      <div id="track-status" class="track-status">Xe đang lăn bánh...</div>
     </section>
 
     <main class="card">
-      <!-- Màn hình chiến đấu -->
+      <!-- Màn hình câu hỏi -->
       <section id="quiz-view" class="quiz-view" aria-live="polite">
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="1" id="progress-bar-container">
           <div id="progress-fill" class="progress-fill"></div>
         </div>
 
         <span id="topic-tag" class="topic-tag">Chủ đề</span>
-        <h2 id="question-text" class="question-text">Đang tải mục tiêu...</h2>
+        <h2 id="question-text" class="question-text">Đang tải chặng đua...</h2>
 
-        <div id="options-list" class="options-list" role="group" aria-label="Chọn đạn đáp án để bắn"></div>
+        <div id="options-list" class="options-list" role="group" aria-label="Chọn làn đường đáp án"></div>
 
         <div id="feedback-box" class="feedback-box" role="status" aria-live="polite">
           <div id="feedback-title" class="feedback-title"></div>
@@ -644,22 +750,22 @@
         </div>
 
         <div class="controls">
-          <span class="keyboard-hint">Phím tắt: 1–4 hoặc A–D để bắn, Enter để sang đợt tiếp.</span>
-          <button id="next-btn" class="btn btn-primary" type="button" disabled>Mục tiêu tiếp theo</button>
+          <span class="keyboard-hint">Phím tắt: 1–4 hoặc A–D để bẻ lái chọn làn, Enter để sang chặng tiếp.</span>
+          <button id="next-btn" class="btn btn-primary" type="button" disabled>Chặng tiếp theo</button>
         </div>
       </section>
 
       <!-- Màn hình kết quả -->
       <section id="result-view" class="result-view" aria-live="polite">
         <div id="result-badge" class="result-badge" aria-hidden="true">🏆</div>
-        <h2 id="result-title" class="result-title">Nhiệm vụ hoàn thành!</h2>
+        <h2 id="result-title" class="result-title">Hoàn thành đường đua!</h2>
         <div class="score-circle">
           <span id="final-score" class="score-number">0/20</span>
-          <span class="score-label">Kẻ thù đã diệt</span>
+          <span class="score-label">Chặng vượt qua</span>
         </div>
         <p id="result-message" class="result-message"></p>
         <p id="result-sub" class="result-sub"></p>
-        <button id="restart-btn" class="btn btn-primary" type="button">Chơi lại chiến dịch</button>
+        <button id="restart-btn" class="btn btn-primary" type="button">Đua lại từ vạch xuất phát</button>
       </section>
     </main>
 
@@ -678,15 +784,9 @@
       "use strict";
 
       const MAX_LIVES = 3;
-      const STORAGE_KEY = "digital_skills_shooter_best_v1";
+      const STORAGE_KEY = "digital_skills_racing_best_v1";
       const OPTION_LABELS = ["A", "B", "C", "D"];
-
-      const ENEMIES = {
-        "An toàn dữ liệu": { icon: "🦠", name: "Mã độc" },
-        "CNTT cơ bản": { icon: "🤖", name: "Bot lỗi" },
-        "AI có trách nhiệm": { icon: "👁️", name: "Ảo giác AI" },
-        "Kiểm chứng nguồn": { icon: "🎭", name: "Tin giả" }
-      };
+      const LANE_POSITIONS = ["12.5%", "37.5%", "62.5%", "87.5%"];
 
       const QUESTIONS = [
         {
@@ -962,17 +1062,16 @@
       const bestScoreInfo = document.getElementById("best-score-info");
       const clearDataBtn = document.getElementById("clear-data-btn");
 
-      const arena = document.getElementById("arena");
-      const arenaStatus = document.getElementById("arena-status");
-      const laserBeam = document.getElementById("laser-beam");
-      const soldier = document.getElementById("soldier");
-      const enemy = document.getElementById("enemy");
-      const enemyIcon = document.getElementById("enemy-icon");
-      const enemyLabel = document.getElementById("enemy-label");
+      const trackWrap = document.getElementById("track-wrap");
+      const lanes = trackWrap.querySelectorAll(".lane");
+      const car = document.getElementById("car");
+      const carExhaust = document.getElementById("car-exhaust");
+      const fxPopup = document.getElementById("fx-popup");
+      const trackStatus = document.getElementById("track-status");
 
       function checkStorage() {
         try {
-          const testKey = "__shooter_storage_test__";
+          const testKey = "__racing_storage_test__";
           window.localStorage.setItem(testKey, "1");
           window.localStorage.removeItem(testKey);
           storageAvailable = true;
@@ -1022,7 +1121,7 @@
         if (best === null) {
           bestScoreInfo.textContent = "Kỷ lục trên trình duyệt này: chưa có (chỉ lưu cục bộ, không đồng bộ giữa các máy).";
         } else {
-          bestScoreInfo.textContent = "Kỷ lục trên trình duyệt này: " + best + "/" + QUESTIONS.length + " kẻ thù (chỉ lưu cục bộ, không đồng bộ giữa các máy).";
+          bestScoreInfo.textContent = "Kỷ lục trên trình duyệt này: " + best + "/" + QUESTIONS.length + " chặng (chỉ lưu cục bộ, không đồng bộ giữa các máy).";
         }
       }
 
@@ -1039,34 +1138,39 @@
       }
 
       function renderLives() {
-        let hearts = "";
+        let icons = "";
         for (let i = 0; i < MAX_LIVES; i += 1) {
-          hearts += (i < lives) ? "❤️" : "🖤";
+          icons += (i < lives) ? "🔧" : "💥";
         }
-        livesDisplay.textContent = hearts;
+        livesDisplay.textContent = icons;
       }
 
-      function resetArenaAnimations() {
-        laserBeam.className = "laser-beam";
-        soldier.classList.remove("recoil", "hit");
-        enemy.classList.remove("destroyed", "attack");
-        arena.classList.remove("shake");
+      function resetTrackEffects() {
+        trackWrap.classList.remove("shake", "boost", "paused");
+        car.classList.remove("boosting", "crashed");
+        carExhaust.textContent = "💨";
+        fxPopup.className = "fx-popup";
+        fxPopup.textContent = "";
+        lanes.forEach(function (lane) {
+          lane.classList.remove("correct-lane", "wrong-lane");
+          const gate = lane.querySelector(".hazard-gate");
+          gate.classList.remove("show");
+          gate.textContent = "";
+        });
       }
 
       function renderQuestion() {
         answeredCurrent = false;
         const q = QUESTIONS[currentIndex];
         const total = QUESTIONS.length;
-        const enemyInfo = ENEMIES[q.topic] || { icon: "👾", name: "Kẻ thù" };
 
-        resetArenaAnimations();
-        enemyIcon.textContent = enemyInfo.icon;
-        enemyLabel.textContent = enemyInfo.name;
-        arenaStatus.textContent = "Mục tiêu: " + enemyInfo.name + " xuất hiện!";
+        resetTrackEffects();
+        car.style.left = LANE_POSITIONS[0];
+        trackStatus.textContent = "Xe đang lăn bánh... Chọn làn A/B/C/D!";
 
         renderLives();
-        progressText.textContent = "Đợt " + (currentIndex + 1) + " / " + total;
-        scoreText.textContent = "Tiêu diệt: " + score + " / " + total;
+        progressText.textContent = "Chặng " + (currentIndex + 1) + " / " + total;
+        scoreText.textContent = "Vượt qua: " + score + " / " + total;
         progressFill.style.width = (((currentIndex + 1) / total) * 100) + "%";
         progressBarContainer.setAttribute("aria-valuenow", String(currentIndex + 1));
 
@@ -1082,7 +1186,7 @@
 
           const keySpan = document.createElement("span");
           keySpan.className = "option-key";
-          keySpan.textContent = OPTION_LABELS[idx];
+          keySpan.textContent = "Làn " + OPTION_LABELS[idx];
 
           const textSpan = document.createElement("span");
           textSpan.textContent = optionText;
@@ -1101,7 +1205,7 @@
         feedbackExplanation.textContent = "";
 
         nextBtn.disabled = true;
-        nextBtn.textContent = (currentIndex === total - 1) ? "Xem kết quả chiến dịch" : "Mục tiêu tiếp theo";
+        nextBtn.textContent = (currentIndex === total - 1) ? "Về đích xem kết quả" : "Chặng tiếp theo";
       }
 
       function handleSelectOption(selectedIndex) {
@@ -1121,35 +1225,55 @@
           }
         });
 
-        // Reset animation before triggering
-        void laserBeam.offsetWidth;
+        resetTrackEffects();
+        void trackWrap.offsetWidth;
+
+        // Move car to chosen lane
+        car.style.left = LANE_POSITIONS[selectedIndex];
+
+        // Reveal gate icons on lanes
+        lanes.forEach(function (lane, idx) {
+          const gate = lane.querySelector(".hazard-gate");
+          if (idx === q.correctIndex) {
+            lane.classList.add("correct-lane");
+            gate.textContent = "✅";
+            gate.classList.add("show");
+          } else if (idx === selectedIndex && !isCorrect) {
+            lane.classList.add("wrong-lane");
+            gate.textContent = "🚧";
+            gate.classList.add("show");
+          }
+        });
 
         if (isCorrect) {
           score += 1;
-          soldier.classList.add("recoil");
-          laserBeam.className = "laser-beam fire-player";
-          enemy.classList.add("destroyed");
-          arenaStatus.textContent = "🎯 Trúng đích! Kẻ thù đã bị tiêu diệt!";
+          trackWrap.classList.add("boost");
+          car.classList.add("boosting");
+          carExhaust.textContent = "🔥";
+          trackStatus.textContent = "Tăng tốc vượt chặng " + (currentIndex + 1) + "!";
+          fxPopup.textContent = "🏁 VƯỢT CHẶNG! +1";
+          fxPopup.className = "fx-popup win";
           feedbackBox.className = "feedback-box visible correct";
-          feedbackTitle.textContent = "Bắn chính xác! Đã tiêu diệt kẻ thù.";
+          feedbackTitle.textContent = "Chọn đúng làn " + OPTION_LABELS[selectedIndex] + "! Xe tiếp tục lao về phía trước.";
         } else {
           lives = Math.max(0, lives - 1);
           renderLives();
-          enemy.classList.add("attack");
-          laserBeam.className = "laser-beam fire-enemy";
-          soldier.classList.add("hit");
-          arena.classList.add("shake");
-          arenaStatus.textContent = "💥 Trúng đòn! Bạn mất 1 mạng!";
+          trackWrap.classList.add("shake", "paused");
+          car.classList.add("crashed");
+          carExhaust.textContent = "💥";
+          trackStatus.textContent = "Xe va chướng ngại vật! Còn " + lives + " lần chịu hư hại.";
+          fxPopup.textContent = "💥 HỎNG XE! (" + (MAX_LIVES - lives) + "/" + MAX_LIVES + ")";
+          fxPopup.className = "fx-popup crash";
           feedbackBox.className = "feedback-box visible wrong";
-          feedbackTitle.textContent = "Bắn trượt! Đáp án đúng là " + OPTION_LABELS[q.correctIndex] + " (mất 1 mạng).";
+          feedbackTitle.textContent = "Đi nhầm làn! Đáp án đúng là Làn " + OPTION_LABELS[q.correctIndex] + ".";
         }
 
-        scoreText.textContent = "Tiêu diệt: " + score + " / " + QUESTIONS.length;
+        scoreText.textContent = "Vượt qua: " + score + " / " + QUESTIONS.length;
         feedbackExplanation.textContent = q.explanation;
 
         if (lives === 0) {
           gameOver = true;
-          nextBtn.textContent = "Xem kết quả (Hết mạng)";
+          nextBtn.textContent = "Xem kết quả (Xe đã hư)";
         }
 
         nextBtn.disabled = false;
@@ -1176,23 +1300,23 @@
         updateBestScoreDisplay();
 
         if (lives === 0) {
-          resultBadge.textContent = "💀";
-          resultTitle.textContent = "Nhiệm vụ thất bại!";
+          resultBadge.textContent = "🛠️";
+          resultTitle.textContent = "Xe đã hư hoàn toàn!";
           resultTitle.className = "result-title lose";
-          resultMessage.textContent = "Bạn đã hết sinh lực trước khi hoàn thành chiến dịch.";
-          resultSub.textContent = "Đọc kỹ phần giải thích và chơi lại để hạ gục toàn bộ 20 kẻ thù nhé!";
+          resultMessage.textContent = "Bạn đã hỏng xe 3 lần nên dừng cuộc đua tại đây.";
+          resultSub.textContent = "Hãy xem lại phần giải thích và đua lại để chinh phục đủ 20 chặng nhé!";
         } else if (score === QUESTIONS.length) {
           resultBadge.textContent = "🏆";
-          resultTitle.textContent = "Chiến thắng tuyệt đối!";
+          resultTitle.textContent = "Vô địch tuyệt đối!";
           resultTitle.className = "result-title win";
-          resultMessage.textContent = "Xuất sắc! Bạn đã tiêu diệt toàn bộ 20 kẻ thù không gian mạng.";
+          resultMessage.textContent = "Xuất sắc! Bạn đã chọn đúng toàn bộ 20 làn đường mà không hề trầy xước.";
           resultSub.textContent = "Kỹ năng số, kiểm chứng nguồn và an toàn dữ liệu của bạn thật vững vàng.";
         } else {
-          resultBadge.textContent = "🎖️";
-          resultTitle.textContent = "Hoàn thành chiến dịch!";
+          resultBadge.textContent = "🏁";
+          resultTitle.textContent = "Cán đích thành công!";
           resultTitle.className = "result-title win";
-          resultMessage.textContent = "Bạn đã sống sót đến đợt cuối với " + lives + " mạng còn lại.";
-          resultSub.textContent = "Hãy chơi lại để đạt thành tích 20/20 không trượt phát nào!";
+          resultMessage.textContent = "Bạn đã về đích với độ bền xe còn lại là " + lives + "/" + MAX_LIVES + ".";
+          resultSub.textContent = "Hãy đua lại để lập kỷ lục 20/20 hoàn hảo!";
         }
 
         restartBtn.focus();
@@ -1213,9 +1337,7 @@
         const key = event.key.toLowerCase();
         const isQuizActive = !quizView.classList.contains("hidden");
 
-        if (!isQuizActive) {
-          return;
-        }
+        if (!isQuizActive) return;
 
         if (!answeredCurrent) {
           let chosenIdx = -1;
